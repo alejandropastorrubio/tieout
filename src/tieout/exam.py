@@ -1,0 +1,114 @@
+"""Builds exam questions whose right answer is known from the structured data."""
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+from datetime import date, timedelta
+
+from .facts import COMPANIES, METRICS, Store
+
+
+@dataclass(frozen=True)
+class Scope:
+    """What the user asked about. Taken from the question, never from a document."""
+    cik: int
+    op: str
+    metrics: tuple[str, ...]  # (numerator, denominator) for a ratio
+    periods: tuple[str, ...]  # (later, earlier) for growth
+    as_of: str
+
+    def wants(self) -> list[tuple[tuple[str, ...], str]]:
+        return [(METRICS[m][0], p) for m in self.metrics for p in self.periods]
+
+
+@dataclass(frozen=True)
+class Answer:
+    """What an analyst hands over: a value, how it was computed and from which facts.
+
+    value=None means "not reported as of that date". `cites` is in operand order:
+    (later, earlier) for growth, (numerator, denominator) for a ratio.
+    """
+    value: float | None
+    op: str = "value"
+    cites: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Question:
+    kind: str
+    text: str
+    scope: Scope
+    expected: Answer
+
+
+def compute(op: str, values: list[float]) -> float:
+    if op == "value":
+        (v,) = values
+        return v
+    a, b = values
+    return a / b - 1 if op == "growth" else a / b
+
+
+def close(op: str, a: float, b: float) -> bool:
+    """Allow for rounding: 0.05% of a dollar figure, 0.05 points of a percentage."""
+    return abs(a - b) <= (5e-4 * abs(b) if op == "value" else 5e-4)
+
+
+def is_correct(q: Question, a: Answer) -> bool:
+    if q.expected.value is None or a.value is None:
+        return q.expected.value is None and a.value is None
+    return close(q.expected.op, a.value, q.expected.value)
+
+
+def year_before(end: str, periods: list[str]) -> str | None:
+    d = date.fromisoformat(end)
+    return next((p for p in periods if 357 <= (d - date.fromisoformat(p)).days <= 372), None)
+
+
+def _ask(store: Store, kind: str, cik: int, metrics: tuple[str, ...], periods: tuple[str, ...],
+         as_of: str, op: str) -> Question | None:
+    scope = Scope(cik, op, metrics, periods, as_of)
+    facts = store.latest(cik, scope.wants(), as_of)
+    if op != "value" and (not facts or facts[-1].value <= 0):
+        return None  # growth or margin on a zero or negative base is not meaningful
+    name = COMPANIES[cik]
+    name += "'" if name.endswith("s") else "'s"
+    what = {"value": f"What was {name} {metrics[0]} for the fiscal year ended {periods[0]}",
+            "growth": f"By how much did {name} {metrics[0]} change in the fiscal year ended {periods[0]}",
+            "ratio": f"What was {name} {metrics[0]} as a share of {metrics[-1]} for the fiscal year ended {periods[0]}"}[op]
+    expected = Answer(compute(op, [f.value for f in facts]), op, tuple(f.id for f in facts)) if facts else Answer(None)
+    return Question(kind, f"{what}, as known on {as_of}?", scope, expected)
+
+
+def build(store: Store, seed: int = 7, per_kind: int = 100) -> list[Question]:
+    today = max(f.filed for f in store.facts)
+    pools: dict[str, list[Question]] = {k: [] for k in ("lookup", "growth", "margin", "restated", "too early")}
+
+    def add(*args):
+        q = _ask(store, *args)
+        if q:
+            pools[q.kind].append(q)
+
+    for cik in COMPANIES:
+        for metric in METRICS:
+            periods = store.periods(cik, metric)
+            for end in periods:
+                add("lookup", cik, (metric,), (end,), today, "value")
+                prev = year_before(end, periods)
+                if prev:
+                    add("growth", cik, (metric,), (end, prev), today, "growth")
+                if metric in ("net income", "operating income"):
+                    add("margin", cik, (metric, "revenue"), (end,), today, "ratio")
+                first = min(f.filed for f in store.facts if f.cik == cik and f.metric == metric and f.end == end)
+                day_before = (date.fromisoformat(first) - timedelta(days=1)).isoformat()
+                add("too early", cik, (metric,), (end,), day_before, "value")
+                for f in store.facts:
+                    if (f.cik, f.metric, f.end) != (cik, metric, end):
+                        continue
+                    before = (date.fromisoformat(f.filed) - timedelta(days=1)).isoformat()
+                    old, new = store.lookup(cik, metric, end, before), store.lookup(cik, metric, end, f.filed)
+                    if old and new and not close("value", old.value, new.value) and new.id == f.id:
+                        add("restated", cik, (metric,), (end,), before, "value")
+                        add("restated", cik, (metric,), (end,), f.filed, "value")
+    rng = random.Random(seed)
+    return [q for pool in pools.values() for q in rng.sample(pool, min(per_kind, len(pool)))]

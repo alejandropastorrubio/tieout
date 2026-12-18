@@ -1,0 +1,52 @@
+"""Checks an answer before anyone reads it. Ordinary code, no model involved.
+
+Each level adds to the one before, so the results show what each check buys:
+
+  none    accept everything
+  cite    every cited fact exists
+  tie     recomputing from the cited facts gives the stated value
+  scope   the cited facts are the ones the user asked about, as of the date asked
+"""
+from __future__ import annotations
+
+from .exam import Answer, Scope, close, compute
+from .facts import Store
+
+LEVELS = ("none", "cite", "tie", "scope")
+
+
+def check(store: Store, scope: Scope, answer: Answer, level: str = "scope") -> list[str]:
+    """Reasons to reject the answer. An empty list means it passes."""
+    depth = LEVELS.index(level)
+    if depth == 0:
+        return []
+    if answer.value is None:
+        answerable = store.latest(scope.cik, scope.wants(), scope.as_of)
+        return ["says not reported, but it was"] if depth == 3 and answerable else []
+    facts = [store.by_id.get(c) for c in answer.cites]
+    if not facts or None in facts:
+        return ["cites a fact that does not exist"]
+    if depth == 1:
+        return []
+    if len(facts) != (1 if answer.op == "value" else 2):
+        return ["wrong number of facts for this calculation"]
+    if not close(answer.op, answer.value, compute(answer.op, [f.value for f in facts])):
+        return ["stated value does not follow from the cited facts"]
+    if depth == 2:
+        return []
+    problems = []
+    if answer.op != scope.op:
+        problems.append("answers a different question")
+    if any(f.cik != scope.cik for f in facts):
+        problems.append("different company")
+    if [(f.metric, f.end) for f in facts] != [(m, p) for m in scope.metrics for p in scope.periods]:
+        problems.append("different metric or period, or in the wrong order")
+    if len({f.accn for f in facts}) > 1:
+        problems.append("figures taken from different filings")
+    if any(f.filed > scope.as_of for f in facts):
+        problems.append("filed after the date asked about")
+    elif not problems:
+        current = store.latest(scope.cik, [((f.tag,), f.end) for f in facts], scope.as_of)
+        if [f.value for f in current] != [f.value for f in facts]:
+            problems.append("superseded by a later filing")
+    return problems
