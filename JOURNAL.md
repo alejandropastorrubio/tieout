@@ -31,11 +31,10 @@ Next: T14 (restatement under a new tag), T15 (attacker table in the results), T1
 
 Needs Alejandro:
 
-- The run could not push: GitHub answered 403 to `git push` because the Claude GitHub App has no access to this repository for this account. The work is on the local `claude/daily` only and is lost when this session ends unless access is fixed while it is still open.
 - T8: an API key in an environment variable and a budget.
 - T11: allow www.sec.gov and data.sec.gov in the cloud environment's network settings, or run `uv run python -m tieout.fetch` locally.
 - T13: choose a licence.
-- T1 adds `.github/workflows/test.yml`; pushing it may need a token with workflow scope.
+- The first push of the run was refused with a 403; a later one went through, including `.github/workflows/test.yml`. Check that GitHub Actions runs it.
 
 ## 2026-12-18: set up
 
