@@ -1,0 +1,28 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+      - name: Install from the lockfile
+        run: uv sync --locked
+      - name: Tests
+        run: uv run pytest
+      - name: Results file is up to date
+        run: |
+          uv run python -m tieout.run > /dev/null
+          git diff --exit-code results/results.md || {
+            echo "results/results.md is stale: run uv run python -m tieout.run and commit it"
+            exit 1
+          }
