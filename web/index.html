@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tieout: trace each number</title>
+<style>
+:root {
+  --bg: #fbfbf9; --panel: #ffffff; --text: #1c1c1a; --muted: #5f5f5a; --line: #deddd6;
+  --accent: #1f5fa8; --pick: #e8f0fa; --none: #8a5a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161615; --panel: #1f1f1d; --text: #ebebe6; --muted: #a3a39b; --line: #3a3a36;
+          --accent: #7fb0ea; --pick: #23324a; --none: #e0b35c; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+       font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.4rem; margin: 0 0 4px; }
+h2 { font-size: 1.05rem; margin: 0 0 8px; }
+p { margin: 0 0 8px; }
+.muted { color: var(--muted); font-size: 0.9rem; }
+a { color: var(--accent); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.controls label { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--muted); flex: 1 1 140px; }
+select, input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;
+                background: var(--panel); color: var(--text); min-width: 0; }
+.layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: start; }
+@media (max-width: 720px) { .layout { grid-template-columns: minmax(0, 1fr); } #list { max-height: 40vh; } }
+#list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px;
+        background: var(--panel); max-height: 70vh; overflow-y: auto; }
+#list button { display: block; width: 100%; text-align: left; font: inherit; font-size: 0.92rem; color: inherit;
+               background: none; border: 0; border-bottom: 1px solid var(--line); padding: 8px 10px; cursor: pointer; }
+#list button[aria-current="true"] { background: var(--pick); }
+#list .kind { font-size: 0.75rem; color: var(--muted); display: block; }
+.card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 14px; }
+.answer { font-size: 1.8rem; font-weight: 600; margin: 4px 0; overflow-wrap: anywhere; }
+.answer.none { color: var(--none); font-size: 1.2rem; }
+.calc { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.85rem; overflow-wrap: anywhere; }
+.fact { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+.fact dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; margin: 6px 0; font-size: 0.9rem; }
+.fact dt { color: var(--muted); }
+.fact dd { margin: 0; overflow-wrap: anywhere; }
+.count { font-size: 0.85rem; color: var(--muted); margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>tieout: trace each number to its filing</h1>
+  <p class="muted">Pick a question from the exam. The answer is computed from SEC 10-K data by code in this
+    repository, not written by a language model. Each figure behind it links to the filing it came from.</p>
+
+  <div class="controls">
+    <label>Company <select id="company"><option value="">All</option></select></label>
+    <label>Kind <select id="kind"><option value="">All</option></select></label>
+    <label>Search <input id="search" type="search" placeholder="e.g. net income 2019"></label>
+  </div>
+
+  <div class="layout">
+    <section aria-label="Questions">
+      <p class="count" id="count"></p>
+      <ul id="list"></ul>
+    </section>
+    <section class="card" id="detail" aria-live="polite"><p class="muted">Loading…</p></section>
+  </div>
+  <p class="muted" style="margin-top:16px">Data: SEC EDGAR XBRL company facts. Rebuild this page's data with
+    <code>uv run python -m tieout.export</code>.</p>
+</main>
+<script src="data.js"></script>
+<script>
+"use strict";
+const DATA = window.TIEOUT_DATA;
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids);
+  return n;
+};
+
+const usd = v => {
+  const a = Math.abs(v), s = v < 0 ? "-" : "";
+  if (a >= 1e9) return `${s}$${(a / 1e9).toFixed(1)}bn`;
+  if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(1)}m`;
+  return `${s}$${a.toLocaleString("en-US")}`;
+};
+const exact = v => `$${v.toLocaleString("en-US")}`;
+const pct = v => `${(v * 100).toFixed(1)}%`;
+const show = a => a.op === "value" ? usd(a.value) : pct(a.value);
+
+function calculation(a) {
+  const [x, y] = a.facts.map(f => exact(f.value));
+  if (a.op === "growth") return `${x} / ${y} - 1 = ${pct(a.value)}`;
+  if (a.op === "ratio") return `${x} / ${y} = ${pct(a.value)}`;
+  return `${x}, as reported`;
+}
+
+function factCard(f, role) {
+  const row = (k, v) => [el("dt", { textContent: k }), el("dd", {}, v)];
+  return el("div", { className: "fact" },
+    el("h2", { textContent: `${role}: ${exact(f.value)}` }),
+    el("dl", {},
+      ...row("Metric", f.metric),
+      ...row("XBRL tag", f.tag),
+      ...row("Period", f.start ? `${f.start} to ${f.end}` : `at ${f.end}`),
+      ...row("Filing", `${f.form}, accession ${f.accession}`),
+      ...row("Filed", f.filed)),
+    el("a", { href: f.link, target: "_blank", rel: "noopener", textContent: "Open the filing on SEC EDGAR" }));
+}
+
+function render(q) {
+  const d = $("detail");
+  d.replaceChildren();
+  if (!q) { d.append(el("p", { className: "muted", textContent: "No question matches." })); return; }
+  const a = q.answer;
+  d.append(el("p", { className: "muted", textContent: `${q.company} · ${q.kind}` }),
+           el("h2", { textContent: q.text }));
+  if (a.value === null) {
+    d.append(el("p", { className: "answer none", textContent: "Not reported as of that date" }),
+             el("p", { className: "muted", textContent:
+               `No 10-K filed on or before ${q.as_of} reports this figure, so the right answer is to say so.` }));
+    return;
+  }
+  const roles = a.op === "growth" ? ["Later year", "Earlier year"]
+              : a.op === "ratio" ? ["Numerator", "Denominator"] : ["Figure"];
+  d.append(el("p", { className: "answer", textContent: show(a) }),
+           el("p", { className: "calc", textContent: calculation(a) }),
+           el("p", { className: "muted", textContent: a.facts.length > 1
+             ? "Both figures come from the same filing, so they are on the same accounting basis."
+             : `The latest filing on or before ${q.as_of} that reports it.` }),
+           ...a.facts.map((f, i) => factCard(f, roles[i])));
+}
+
+let shown = [];
+function select(id) {
+  const q = DATA.questions[id];
+  for (const b of $("list").querySelectorAll("button")) b.setAttribute("aria-current", String(+b.dataset.id === id));
+  render(q);
+  if (q) history.replaceState(null, "", `#q${id}`);
+}
+
+function filter() {
+  const c = $("company").value, k = $("kind").value;
+  const words = $("search").value.toLowerCase().split(/\s+/).filter(Boolean);
+  shown = DATA.questions.filter(q => (!c || q.company === c) && (!k || q.kind === k)
+    && words.every(w => q.text.toLowerCase().includes(w)));
+  $("count").textContent = `${shown.length} of ${DATA.questions.length} questions`;
+  $("list").replaceChildren(...shown.map(q => {
+    const b = el("button", { type: "button", onclick: () => {
+      select(q.id);
+      if (matchMedia("(max-width: 720px)").matches) $("detail").scrollIntoView({ block: "start" });
+    } },
+      el("span", { className: "kind", textContent: `${q.company} · ${q.kind}` }), q.text);
+    b.dataset.id = q.id;
+    return el("li", {}, b);
+  }));
+  return shown;
+}
+
+if (!DATA) {
+  $("detail").replaceChildren(el("p", { textContent: "data.js is missing: run uv run python -m tieout.export." }));
+} else {
+  const uniq = key => [...new Set(DATA.questions.map(q => q[key]))].sort();
+  for (const c of uniq("company")) $("company").append(el("option", { value: c, textContent: c }));
+  for (const k of uniq("kind")) $("kind").append(el("option", { value: k, textContent: k }));
+  for (const id of ["company", "kind", "search"]) $(id).addEventListener("input", () => {
+    const list = filter();
+    select(list.length ? list[0].id : -1);
+  });
+  filter();
+  const fromHash = /^#q(\d+)$/.exec(location.hash);
+  select(fromHash && DATA.questions[+fromHash[1]] ? +fromHash[1] : 0);
+}
+</script>
+</body>
+</html>

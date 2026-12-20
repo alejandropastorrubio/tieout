@@ -11,6 +11,9 @@ from .exam import Question, build
 from .facts import COMPANIES, METRICS, Fact, Store
 
 OUT = Path(__file__).resolve().parents[2] / "web" / "data.json"
+# The same data as a script, so web/index.html works when opened as a file:
+# browsers refuse to fetch data.json from a file:// page.
+OUT_JS = OUT.with_name("data.js")
 
 
 def filing_link(f: Fact) -> str:
@@ -41,12 +44,17 @@ def dumps(data: dict) -> str:
     return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
 
 
+def dumps_js(data: dict) -> str:
+    return "window.TIEOUT_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
+
+
 def main() -> None:
     data = export(Store.load())
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(dumps(data))
+    OUT_JS.write_text(dumps_js(data))
     n = data["questions"]
-    print(f"Wrote {OUT.name}: {len(n)} questions, {sum(len(q['answer']['facts']) for q in n)} cited figures.")
+    print(f"Wrote {OUT.name} and {OUT_JS.name}: {len(n)} questions, {sum(len(q['answer']['facts']) for q in n)} cited figures.")
 
 
 if __name__ == "__main__":

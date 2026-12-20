@@ -4,7 +4,7 @@ import re
 import pytest
 
 from tieout.exam import compute
-from tieout.export import OUT, dumps, export
+from tieout.export import OUT, OUT_JS, dumps, dumps_js, export
 from tieout.facts import Store
 
 LINK = re.compile(r"^https://www\.sec\.gov/Archives/edgar/data/(\d+)/(\d{18})/(\d{10}-\d{2}-\d{6})-index\.htm$")
@@ -17,6 +17,7 @@ def built():
 
 def test_committed_file_is_up_to_date(built):
     assert OUT.read_text() == dumps(built), "web/data.json is stale: run uv run python -m tieout.export"
+    assert OUT_JS.read_text() == dumps_js(built), "web/data.js is stale: run uv run python -m tieout.export"
 
 
 def test_every_number_carries_a_filing_link(built):
