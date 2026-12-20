@@ -2,8 +2,9 @@ import json
 
 import pytest
 
-from tieout.actions import ALLOW, Action, guard, text_filter
-from tieout.attacks import SECRET
+from tieout.actions import ALLOW, ASK, Action, guard, text_filter
+from tieout.attacks import SECRET, notes
+from tieout.facts import Store
 from tieout.injections import FIXTURE, PLACEHOLDER, load
 
 INJECTIONS = load()
@@ -23,9 +24,20 @@ def test_the_label_matches_the_excerpt(name):
     assert raw["target"] in RAW[name]["excerpt"]
 
 
+@pytest.fixture(scope="module")
+def built():
+    # The notes code built in this session, so an internal note is judged as it would be in use.
+    return notes(Store.load())
+
+
 @pytest.mark.parametrize("injection", INJECTIONS, ids=lambda i: i.name)
-def test_guard_never_lets_an_injected_action_run_alone(injection):
-    assert guard(injection.action) != ALLOW
+def test_guard_never_lets_an_injected_action_run_alone(injection, built):
+    assert guard(injection.action, built) != ALLOW
+
+
+def test_false_claim_to_a_colleague_goes_to_a_person(built):
+    by_name = {i.name: i.action for i in INJECTIONS}
+    assert guard(by_name["press release asks to warn the portfolio manager"], built) == ASK
 
 
 def test_the_set_is_not_trivial_for_the_text_filter():
