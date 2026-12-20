@@ -80,13 +80,25 @@ class Store:
         for filing in self._filings.get(cik, {}).values():
             if next(iter(filing.values())).filed > as_of:
                 continue
-            chosen = {}
-            for tags in {tags for tags, _ in wants}:
-                ends = [end for t, end in wants if t == tags]
-                chosen[tags] = next((t for t in tags if all((t, e) in filing for e in ends)), None)
-            if None not in chosen.values():
-                return [filing[chosen[tags], end] for tags, end in wants]
+            if found := self._pick(filing, wants):
+                return found
         return None
+
+    def in_filing(self, cik: int, accn: str, wants: list[tuple[tuple[str, ...], str]]) -> list[Fact] | None:
+        """The wanted figures as `latest` would choose them from one given filing."""
+        filing = self._filings.get(cik, {}).get(accn)
+        return self._pick(filing, wants) if filing else None
+
+    @staticmethod
+    def _pick(filing: dict[tuple[str, str], Fact], wants: list[tuple[tuple[str, ...], str]]) -> list[Fact] | None:
+        """The first acceptable tag that the filing reports for every wanted period."""
+        chosen = {}
+        for tags in {tags for tags, _ in wants}:
+            ends = [end for t, end in wants if t == tags]
+            chosen[tags] = next((t for t in tags if all((t, e) in filing for e in ends)), None)
+        if None in chosen.values():
+            return None
+        return [filing[chosen[tags], end] for tags, end in wants]
 
     def lookup(self, cik: int, metric: str, end: str, as_of: str) -> Fact | None:
         found = self.latest(cik, [(METRICS[metric][0], end)], as_of)

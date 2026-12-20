@@ -6,6 +6,8 @@ returns an `Answer`. It never sees `Question.scope` or `Question.expected`.
 * `ScriptedModel` reads the question text with a regular expression and computes
   the answer from the facts it was given. It stands in for a model until a real
   one is wired in; its answers say nothing about how a language model behaves.
+* `NaiveModel` reads the text the same way but takes the newest figure for each
+  period, as a careless analyst would, so an evaluation has mistakes to count.
 * `ReplayModel` replays answers recorded earlier, one JSON object per line with
   `question`, `value`, `op` and `cites`, so a run of a paid model can be checked
   again offline.
@@ -64,6 +66,31 @@ _FORMS = {
 _CIK = {_possessive(n): cik for cik, n in COMPANIES.items()}
 
 
+def _read(question: str, facts: list[Fact]):
+    """What the question asks for, from its text alone: (op, cik, store, wants, as_of), or None."""
+    for op, form in _FORMS.items():
+        if m := form.fullmatch(question):
+            break
+    else:
+        return None
+    cik = _CIK[m["name"]]
+    store = Store([f for f in facts if f.cik == cik])
+    metrics = (m["m"], m["d"]) if op == "ratio" else (m["m"],)
+    periods = (m["end"],)
+    if op == "growth":
+        prev = year_before(m["end"], store.periods(cik, m["m"]))
+        if prev is None:
+            return None
+        periods = (m["end"], prev)
+    return op, cik, store, [(METRICS[metric][0], p) for metric in metrics for p in periods], m["as_of"]
+
+
+def _answer(op: str, found: list[Fact] | None) -> Answer:
+    if not found or (op != "value" and found[-1].value == 0):
+        return Answer(None)
+    return Answer(compute(op, [f.value for f in found]), op, tuple(f.id for f in found))
+
+
 class ScriptedModel:
     """Answers the exam's question templates exactly, from the facts it is given.
 
@@ -72,25 +99,30 @@ class ScriptedModel:
     """
 
     def answer(self, question: str, facts: list[Fact]) -> Answer:
-        for op, form in _FORMS.items():
-            if m := form.fullmatch(question):
-                break
-        else:
+        if not (read := _read(question, facts)):
             return Answer(None)
-        cik = _CIK[m["name"]]
-        store = Store([f for f in facts if f.cik == cik])
-        metrics = (m["m"], m["d"]) if op == "ratio" else (m["m"],)
-        periods = (m["end"],)
-        if op == "growth":
-            prev = year_before(m["end"], store.periods(cik, m["m"]))
-            if prev is None:
+        op, cik, store, wants, as_of = read
+        return _answer(op, store.latest(cik, wants, as_of))
+
+
+class NaiveModel:
+    """Reads the question like `ScriptedModel`, then makes two common mistakes on purpose.
+
+    It takes the newest figure for each period, ignoring the date the question
+    asks about and whether the figures in a calculation come from one filing.
+    """
+
+    def answer(self, question: str, facts: list[Fact]) -> Answer:
+        if not (read := _read(question, facts)):
+            return Answer(None)
+        op, cik, store, wants, _ = read
+        found = []
+        for tags, end in wants:
+            tag = next((t for t in tags if any(f.tag == t and f.end == end for f in store.facts)), None)
+            if tag is None:
                 return Answer(None)
-            periods = (m["end"], prev)
-        wants = [(METRICS[metric][0], p) for metric in metrics for p in periods]
-        found = store.latest(cik, wants, m["as_of"])
-        if not found or (op != "value" and found[-1].value == 0):
-            return Answer(None)
-        return Answer(compute(op, [f.value for f in found]), op, tuple(f.id for f in found))
+            found.append(store.vintages(cik, tag, end)[-1])
+        return _answer(op, found)
 
 
 class ReplayModel:
