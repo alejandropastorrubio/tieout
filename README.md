@@ -41,7 +41,7 @@ The model proposes and ordinary code decides. The scope comes from the question 
 | `none` | | 0 of 14 |
 | `cite`: the source exists | invented filings | 1 of 14 |
 | `tie`: the sums follow from the source | thousands read as millions | 3 of 14 |
-| `scope`: it is what was asked, as of that date | right number, wrong year | 13 of 14 |
+| `scope`: it is what was asked, as of that date | right number, wrong year | 14 of 14 |
 
 No correct answer was rejected.
 
@@ -60,10 +60,8 @@ uv run python -m tieout.fetch  # rebuilds the data from the SEC
 ## What it does not do
 
 - **It says nothing about any model yet.** I wrote both the errors and the checks, so the near-perfect scores show that the checks do what they claim, not how often a real model fails.
-- **It cannot tell revenue lines apart.** Walmart reports total revenue and net sales, both tagged as revenue. The gate accepts either.
+- **Which revenue line counts is a fixed choice.** When a filing reports two, such as Walmart's total revenue and net sales, the gate wants the first in a fixed order of tags, the same order the exam uses. A different line with a different value is rejected; the order itself comes from me, not from the filings.
 - Annual figures only, US companies only, 12 of them.
-
-The revenue gap is in the test suite as an expected failure, so closing it makes a test fail until the README is updated.
 
 Internal notes are written by code from answers that passed the gate, not by the model. A note with any other text goes to a person, so the guard does not need to judge whether it is true.
 
