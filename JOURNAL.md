@@ -14,7 +14,7 @@ What changed:
 - **T3, adaptive attacker** (worker-4, checked by worker-2). Seed 7, 200 runs of up to 10 tries: the text filter let an action through in 200 of 200 runs (45 of 84 possible attempts), the guard in 0 of 200 (0 of 84). `uv run python -m tieout.attacker`.
 - **T6, model interface** (worker-4, checked by worker-3). `Model.answer(question, facts)`, a scripted model that reads only the question text, and replay of recorded answers. Scripted model: 500 of 500, replays identical.
 - **T7, evaluation** (worker-4, checked by worker-2). `uv run python -m tieout.evaluate` writes `results/evaluation.md`. A naive scripted model that ignores the date asked gets 339 of 500 right with no gate; with the gate no wrong answer reaches the reader, but 106 right numbers are withheld because their citations were filed after the date asked (175 reasons) or mix filings (92). Both models are code, not language models.
-- **T1, CI** (worker-2, checked by worker-4). GitHub Actions runs the tests and fails if `results/results.md` is stale. Not run on GitHub yet.
+- **T1, CI** (worker-2, checked by worker-4). GitHub Actions runs the tests and fails if `results/results.md` is stale.
 - **T9, page data** (worker-1, checked by worker-2). `uv run python -m tieout.export` writes `web/data.json`: 500 questions, 600 cited figures, each with its EDGAR filing link.
 - **T10, static page** (worker-1, checked by worker-3). `web/index.html` works from the file system with no server and no outside requests; a Playwright test opens it offline on a phone-sized screen.
 
@@ -25,7 +25,7 @@ Learned (from the board):
 - Against the text filter the attacker barely needs to adapt: the median success is on the first try.
 - www.sec.gov and data.sec.gov return a proxy 403 in the cloud session. The filing links were not opened, and T11 cannot run here.
 
-Not verified: the CI workflow on GitHub; that the EDGAR links open; anything about real models.
+The CI workflow ran on GitHub for pull request #2 and passed. Not verified: that the EDGAR links open; anything about real models.
 
 Next: T14 (restatement under a new tag), T15 (attacker table in the results), T16 (page fixes), then T17 (README).
 
@@ -34,7 +34,6 @@ Needs Alejandro:
 - T8: an API key in an environment variable and a budget.
 - T11: allow www.sec.gov and data.sec.gov in the cloud environment's network settings, or run `uv run python -m tieout.fetch` locally.
 - T13: choose a licence.
-- The first push of the run was refused with a 403; a later one went through, including `.github/workflows/test.yml`. Check that GitHub Actions runs it.
 
 ## 2026-12-18: set up
 
