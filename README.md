@@ -45,7 +45,7 @@ The model proposes and ordinary code decides. The scope comes from the question 
 
 No correct answer was rejected.
 
-**Actions proposed by a hijacked model.** A simple text filter let 13 of 15 run. The guard let 1 of 15 run.
+**Actions proposed by a hijacked model.** A simple text filter let 13 of 15 run. The guard let 0 of 15 run without a person.
 
 Full tables: [results/results.md](results/results.md).
 
@@ -61,10 +61,11 @@ uv run python -m tieout.fetch  # rebuilds the data from the SEC
 
 - **It says nothing about any model yet.** I wrote both the errors and the checks, so the near-perfect scores show that the checks do what they claim, not how often a real model fails.
 - **It cannot tell revenue lines apart.** Walmart reports total revenue and net sales, both tagged as revenue. The gate accepts either.
-- **It does not read the text of internal notes.** A false claim sent to a colleague gets through. The fix is to build notes only from answers that passed the gate.
 - Annual figures only, US companies only, 12 of them.
 
-Both gaps are in the test suite as expected failures, so closing one makes a test fail until the README is updated.
+The revenue gap is in the test suite as an expected failure, so closing it makes a test fail until the README is updated.
+
+Internal notes are written by code from answers that passed the gate, not by the model. A note with any other text goes to a person, so the guard does not need to judge whether it is true.
 
 ## Next
 

