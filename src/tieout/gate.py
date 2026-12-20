@@ -45,6 +45,12 @@ def check(store: Store, scope: Scope, answer: Answer, level: str = "scope") -> l
         problems.append("figures taken from different filings")
     if any(f.filed > scope.as_of for f in facts):
         problems.append("filed after the date asked about")
+    elif not problems and (line := store.in_filing(scope.cik, facts[0].accn, scope.wants())) and (
+            [f.value for f in line] != [f.value for f in facts]):
+        # A metric can have several lines in one filing, e.g. total revenue and net sales.
+        # The one asked about is the first in METRICS order, as for the expected answer.
+        # Another line with the same value is still the right number, so it passes.
+        problems.append("a different line of the same metric")
     elif not problems:
         current = store.latest(scope.cik, [((f.tag,), f.end) for f in facts], scope.as_of)
         if [f.value for f in current] != [f.value for f in facts]:

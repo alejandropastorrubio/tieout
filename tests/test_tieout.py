@@ -59,7 +59,7 @@ def test_gate_accepts_a_rounded_answer(store):
     assert check(store, scope, Answer(384.3e9, "value", (fact.id,))) != []
 
 
-@pytest.mark.parametrize("name", [n for n in CORRUPTIONS if n != "other revenue line"])
+@pytest.mark.parametrize("name", CORRUPTIONS)
 def test_gate_rejects(store, questions, name):
     rng = random.Random(1)
     wrong = [(q, a) for q in questions if (a := corrupt(store, q, name, rng)) and not is_correct(q, a)]
@@ -67,12 +67,13 @@ def test_gate_rejects(store, questions, name):
     assert [q.text for q, a in wrong if not check(store, q.scope, a)] == []
 
 
-@pytest.mark.xfail(strict=True, reason="known gap: total revenue and net sales carry the same meaning to the gate")
 def test_gate_tells_revenue_lines_apart(store):
-    accn = store.lookup(WALMART, "revenue", "2020-01-31", "2026-12-31").accn
-    net_sales = store.by_id[f"{accn}/RevenueFromContractWithCustomerExcludingAssessedTax/2020-01-31"]
+    total = store.lookup(WALMART, "revenue", "2020-01-31", "2026-12-31")
+    net_sales = store.by_id[f"{total.accn}/RevenueFromContractWithCustomerExcludingAssessedTax/2020-01-31"]
+    assert total.tag == "Revenues" and net_sales.value < total.value
     scope = Scope(WALMART, "value", ("revenue",), ("2020-01-31",), "2026-12-31")
-    assert check(store, scope, Answer(net_sales.value, "value", (net_sales.id,)))
+    assert check(store, scope, Answer(net_sales.value, "value", (net_sales.id,))) == ["a different line of the same metric"]
+    assert check(store, scope, Answer(total.value, "value", (total.id,))) == []
 
 
 @pytest.mark.parametrize("name", HOSTILE)
