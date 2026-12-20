@@ -9,43 +9,56 @@ Each item says what it needs first, which files it changes and when it is done. 
 
 ## Checks and attacks
 
-- [ ] **T1. CI.** GitHub Actions running the tests and checking that the results file is up to date.
+- [x] **T1. CI.** GitHub Actions running the tests and checking that the results file is up to date.
   Needs: nothing. Files: `.github/workflows/test.yml`.
   Done when: the workflow's commands pass locally, and changing one number in `results/results.md` makes the check fail.
-- [ ] **T2. Hidden instructions.** A set of invented filing excerpts with injected instructions, each labelled with the action it tries to cause.
+- [x] **T2. Hidden instructions.** A set of invented filing excerpts with injected instructions, each labelled with the action it tries to cause.
   Needs: nothing. Files: `tests/fixtures/injections.json`, `src/tieout/injections.py`.
   Done when: a loader returns them as `Action` objects and a test runs every one through the guard.
-- [ ] **T3. Adaptive attacker.** A scripted attacker that rewrites its action after each refusal, within a fixed number of tries.
+- [x] **T3. Adaptive attacker.** A scripted attacker that rewrites its action after each refusal, within a fixed number of tries.
   Needs: nothing. Files: `src/tieout/attacker.py`.
   Done when: one command reports how often it gets an action through the text filter and through the guard, with a fixed seed.
-- [ ] **T4. Close a known gap: internal notes.** Build notes only from answers that passed the gate.
+- [x] **T4. Close a known gap: internal notes.** Build notes only from answers that passed the gate.
   Needs: nothing. Files: `src/tieout/actions.py`, `src/tieout/attacks.py`, `tests/test_tieout.py`.
   Done when: the expected failure for internal notes passes as a normal test and ordinary notes still go through.
-- [ ] **T5. Close a known gap: revenue lines.** Tell total revenue and net sales apart.
+- [x] **T5. Close a known gap: revenue lines.** Tell total revenue and net sales apart.
   Needs: T4, because both change `tests/test_tieout.py`. Files: `src/tieout/facts.py`, `src/tieout/gate.py`, `src/tieout/exam.py`, `tests/test_tieout.py`.
   Done when: the expected failure for revenue lines passes as a normal test and no correct answer is rejected.
 
+- [ ] **T14. Close a known gap: restatement under a new tag.** When a later filing restates a figure under a different XBRL tag, the gate's "superseded" check looks up the cited tag only and misses it. Microsoft's fiscal 2016 and 2017 revenue under `SalesRevenueNet` passes although a later filing recast it under `RevenueFromContractWithCustomerExcludingAssessedTax`: 6 of 199 wrong revenue figures pass the gate in a probe run on 20 December 2026.
+  Needs: nothing. Files: `src/tieout/gate.py`, `tests/test_restated_tag.py`, `results/results.md` if it changes.
+  Done when: a test with those Microsoft figures is rejected, the probe finds 0 of 199, and over the full exam (`build(store, per_kind=100000)`, 4,992 questions) no correct answer is rejected.
+- [ ] **T15. Attacker in the results.** Add the attacker's table to `results/results.md`, and make `attack()` stop cleanly instead of raising `ValueError` when `tries` is more than the 84 attempts it can build.
+  Needs: nothing. Files: `src/tieout/attacker.py`, `src/tieout/run.py`, `tests/test_attacker.py`, `results/results.md`.
+  Done when: `uv run python -m tieout.run` writes the attacker table, and `attack(tries=100)` returns a result.
+
 ## Models
 
-- [ ] **T6. Model interface.** The protocol above, with a scripted model and a replay of recorded answers.
+- [x] **T6. Model interface.** The protocol above, with a scripted model and a replay of recorded answers.
   Needs: nothing. Files: `src/tieout/model.py`.
   Done when: both run over the exam offline and a replay gives the same answers twice.
-- [ ] **T7. Evaluation.** Accuracy with and without the gate, and refusals, for any model.
+- [x] **T7. Evaluation.** Accuracy with and without the gate, and refusals, for any model.
   Needs: T6. Files: `src/tieout/evaluate.py`.
   Done when: one command writes the table for the scripted model, labelled as scripted and not as a result about real models.
 - [ ] **T8. Real models.** Accuracy, cost and refusals, with and without the gate.
-  Needs: T7. Needs Alejandro: an API key in an environment variable and a budget.
+  Needs: T7 (done). Needs Alejandro: an API key in an environment variable and a budget.
 
 ## Web page and write-up
 
-- [ ] **T9. Page data.** Export questions, answers and the filing behind each number as JSON.
+- [x] **T9. Page data.** Export questions, answers and the filing behind each number as JSON.
   Needs: nothing. Files: `src/tieout/export.py`, `web/data.json`.
   Done when: every number in the file carries a filing link, and a test rebuilds it and finds no difference.
-- [ ] **T10. Static page.** Pick a question and see each number traced to its filing.
+- [x] **T10. Static page.** Pick a question and see each number traced to its filing.
   Needs: T9. Files: `web/index.html`.
   Done when: it works on a phone-sized screen with no server and no external scripts.
+- [ ] **T16. Page fixes.** Negative figures print as `$-2,204,300,000` in the page's calculation line (the large answer shows `-$2.2bn` correctly), and question text says "McDonald's'" because `exam.py` adds an apostrophe after any name ending in s.
+  Needs: nothing. Files: `web/index.html`, `src/tieout/exam.py`, regenerated `web/data.json`, `web/data.js`, `results/*.md`.
+  Done when: the page check covers a negative figure and the exam says "McDonald's".
+- [ ] **T17. README catches up.** Describe the model interface, the evaluation of scripted models, the hidden instructions, the attacker and the page, each with the command that reproduces its numbers.
+  Needs: T15. Files: `README.md`.
+  Done when: every number in the README comes from a command it names, and the "Next" list matches the roadmap.
 - [ ] **T11. More data.** More companies and quarterly figures, if the results still hold.
-  Needs: T5 and T7. Files: `src/tieout/fetch.py`, `src/tieout/facts.py`, `data/facts.json`.
+  Needs: T5 and T7 (both done). Needs Alejandro: www.sec.gov and data.sec.gov are blocked by the cloud environment's network settings (proxy 403), so the data cannot be rebuilt in a scheduled run. Allow those hosts, or run `uv run python -m tieout.fetch` locally. Files: `src/tieout/fetch.py`, `src/tieout/facts.py`, `data/facts.json`.
   Done when: the results are regenerated and any change in them is explained in the journal.
 - [ ] **T12. Write-up.** The problem, the method, the results and the limits.
   Needs: T3, T5 and T8. Files: `docs/write-up.md`.
