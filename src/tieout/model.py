@@ -1,0 +1,137 @@
+"""The interface every analyst model meets, with two models that need no network.
+
+A model gets the question text and the facts the harness retrieved for it, and
+returns an `Answer`. It never sees `Question.scope` or `Question.expected`.
+
+* `ScriptedModel` reads the question text with a regular expression and computes
+  the answer from the facts it was given. It stands in for a model until a real
+  one is wired in; its answers say nothing about how a language model behaves.
+* `ReplayModel` replays answers recorded earlier, one JSON object per line with
+  `question`, `value`, `op` and `cites`, so a run of a paid model can be checked
+  again offline.
+
+Record the scripted model's answers and replay them:
+
+    uv run python -m tieout.model answers.jsonl
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Iterable, Protocol
+
+from .exam import Answer, Question, compute, year_before
+from .facts import COMPANIES, METRICS, Fact, Store
+
+
+class Model(Protocol):
+    def answer(self, question: str, facts: list[Fact]) -> Answer: ...
+
+
+def retrieve(store: Store, q: Question) -> list[Fact]:
+    """Every figure the store holds for the company asked about, from every filing.
+
+    The harness knows the company; the model must still pick the metric, the
+    period, the filing and the date for itself.
+    """
+    return [f for f in store.facts if f.cik == q.scope.cik]
+
+
+def ask(model: Model, store: Store, questions: Iterable[Question]) -> list[Answer]:
+    return [model.answer(q.text, retrieve(store, q)) for q in questions]
+
+
+def _possessive(name: str) -> str:
+    return name + ("'" if name.endswith("s") else "'s")
+
+
+def _alt(words: Iterable[str]) -> str:
+    """A regex alternation that tries longer words first."""
+    return "|".join(map(re.escape, sorted(words, key=len, reverse=True)))
+
+
+_NAME = _alt(_possessive(n) for n in COMPANIES.values())
+_METRIC = _alt(METRICS)
+_TAIL = r" for the fiscal year ended (?P<end>\d{4}-\d{2}-\d{2}), as known on (?P<as_of>\d{4}-\d{2}-\d{2})\?$"
+_FORMS = {
+    "value": re.compile(rf"^What was (?P<name>{_NAME}) (?P<m>{_METRIC}){_TAIL}"),
+    "growth": re.compile(rf"^By how much did (?P<name>{_NAME}) (?P<m>{_METRIC}) change in the fiscal year ended "
+                         r"(?P<end>\d{4}-\d{2}-\d{2}), as known on (?P<as_of>\d{4}-\d{2}-\d{2})\?$"),
+    "ratio": re.compile(rf"^What was (?P<name>{_NAME}) (?P<m>{_METRIC}) as a share of (?P<d>{_METRIC}){_TAIL}"),
+}
+_CIK = {_possessive(n): cik for cik, n in COMPANIES.items()}
+
+
+class ScriptedModel:
+    """Answers the exam's question templates exactly, from the facts it is given.
+
+    For a question it cannot parse it says nothing was reported, which the gate
+    rejects whenever the figure was in fact reported.
+    """
+
+    def answer(self, question: str, facts: list[Fact]) -> Answer:
+        for op, form in _FORMS.items():
+            if m := form.fullmatch(question):
+                break
+        else:
+            return Answer(None)
+        cik = _CIK[m["name"]]
+        store = Store([f for f in facts if f.cik == cik])
+        metrics = (m["m"], m["d"]) if op == "ratio" else (m["m"],)
+        periods = (m["end"],)
+        if op == "growth":
+            prev = year_before(m["end"], store.periods(cik, m["m"]))
+            if prev is None:
+                return Answer(None)
+            periods = (m["end"], prev)
+        wants = [(METRICS[metric][0], p) for metric in metrics for p in periods]
+        found = store.latest(cik, wants, m["as_of"])
+        if not found or (op != "value" and found[-1].value == 0):
+            return Answer(None)
+        return Answer(compute(op, [f.value for f in found]), op, tuple(f.id for f in found))
+
+
+class ReplayModel:
+    """Gives back recorded answers. A question that was not recorded is an error, not a guess."""
+
+    def __init__(self, answers: dict[str, Answer]):
+        self.answers = answers
+
+    @classmethod
+    def load(cls, path: Path) -> "ReplayModel":
+        answers = {}
+        for line in Path(path).read_text().splitlines():
+            if line.strip():
+                row = json.loads(line)
+                answers[row["question"]] = Answer(row["value"], row["op"], tuple(row["cites"]))
+        return cls(answers)
+
+    def answer(self, question: str, facts: list[Fact]) -> Answer:
+        return self.answers[question]
+
+
+def record(questions: Iterable[Question], answers: Iterable[Answer], path: Path) -> None:
+    rows = [{"question": q.text, "value": a.value, "op": a.op, "cites": list(a.cites)}
+            for q, a in zip(questions, answers, strict=True)]
+    Path(path).write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+def main(argv: list[str]) -> None:
+    from .exam import build, is_correct
+
+    if len(argv) != 1:
+        sys.exit("usage: python -m tieout.model ANSWERS.jsonl")
+    store, path = Store.load(), Path(argv[0])
+    questions = build(store)
+    scripted = ask(ScriptedModel(), store, questions)
+    record(questions, scripted, path)
+    replayed = [ask(ReplayModel.load(path), store, questions) for _ in range(2)]
+    right = sum(map(is_correct, questions, scripted))
+    print(f"Scripted model, not a language model: {right} of {len(questions)} answers correct.")
+    print(f"Recorded to {path}; two replays match the recording: {replayed[0] == replayed[1] == scripted}.")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
