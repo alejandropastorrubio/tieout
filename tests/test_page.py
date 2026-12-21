@@ -33,3 +33,7 @@ def test_page_traces_each_answer_on_a_phone_offline():
     assert out["links"]["lookup"] == 1 and out["links"]["restated"] == 1
     assert out["links"]["growth"] == 2 and out["links"]["margin"] == 2
     assert out["answers"]["growth"].endswith("%") and out["answers"]["lookup"].startswith(("$", "-$"))
+    neg = out["negative"]
+    exact = f"-${-neg['value']:,}"
+    assert neg["calc"] == f"{exact}, as reported" and neg["fact"] == f"Figure: {exact}"
+    assert neg["answer"].startswith("-$") and "'s'" not in neg["question"]

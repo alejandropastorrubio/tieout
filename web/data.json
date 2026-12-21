@@ -230,7 +230,7 @@
   {
    "id": 6,
    "kind": "lookup",
-   "text": "What was McDonald's' operating cash flow for the fiscal year ended 2023-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's operating cash flow for the fiscal year ended 2023-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -395,7 +395,7 @@
   {
    "id": 11,
    "kind": "lookup",
-   "text": "What was McDonald's' revenue for the fiscal year ended 2022-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's revenue for the fiscal year ended 2022-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -692,7 +692,7 @@
   {
    "id": 20,
    "kind": "lookup",
-   "text": "What was McDonald's' shareholders' equity for the fiscal year ended 2016-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's shareholders' equity for the fiscal year ended 2016-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -1187,7 +1187,7 @@
   {
    "id": 35,
    "kind": "lookup",
-   "text": "What was McDonald's' inventory for the fiscal year ended 2010-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's inventory for the fiscal year ended 2010-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -1352,7 +1352,7 @@
   {
    "id": 40,
    "kind": "lookup",
-   "text": "What was McDonald's' total assets for the fiscal year ended 2015-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's total assets for the fiscal year ended 2015-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -1484,7 +1484,7 @@
   {
    "id": 44,
    "kind": "lookup",
-   "text": "What was McDonald's' inventory for the fiscal year ended 2017-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's inventory for the fiscal year ended 2017-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -1781,7 +1781,7 @@
   {
    "id": 53,
    "kind": "lookup",
-   "text": "What was McDonald's' shareholders' equity for the fiscal year ended 2009-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's shareholders' equity for the fiscal year ended 2009-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -1880,7 +1880,7 @@
   {
    "id": 56,
    "kind": "lookup",
-   "text": "What was McDonald's' inventory for the fiscal year ended 2025-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's inventory for the fiscal year ended 2025-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -2078,7 +2078,7 @@
   {
    "id": 62,
    "kind": "lookup",
-   "text": "What was McDonald's' operating cash flow for the fiscal year ended 2014-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's operating cash flow for the fiscal year ended 2014-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -2540,7 +2540,7 @@
   {
    "id": 76,
    "kind": "lookup",
-   "text": "What was McDonald's' operating income for the fiscal year ended 2020-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's operating income for the fiscal year ended 2020-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -2804,7 +2804,7 @@
   {
    "id": 84,
    "kind": "lookup",
-   "text": "What was McDonald's' net income for the fiscal year ended 2012-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's net income for the fiscal year ended 2012-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -3101,7 +3101,7 @@
   {
    "id": 93,
    "kind": "lookup",
-   "text": "What was McDonald's' inventory for the fiscal year ended 2012-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's inventory for the fiscal year ended 2012-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -3332,7 +3332,7 @@
   {
    "id": 100,
    "kind": "growth",
-   "text": "By how much did McDonald's' total assets change in the fiscal year ended 2017-12-31, as known on 2026-11-03?",
+   "text": "By how much did McDonald's total assets change in the fiscal year ended 2017-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -3614,7 +3614,7 @@
   {
    "id": 106,
    "kind": "growth",
-   "text": "By how much did McDonald's' net income change in the fiscal year ended 2023-12-31, as known on 2026-11-03?",
+   "text": "By how much did McDonald's net income change in the fiscal year ended 2023-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -4178,7 +4178,7 @@
   {
    "id": 118,
    "kind": "growth",
-   "text": "By how much did McDonald's' revenue change in the fiscal year ended 2016-12-31, as known on 2026-11-03?",
+   "text": "By how much did McDonald's revenue change in the fiscal year ended 2016-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -4413,7 +4413,7 @@
   {
    "id": 123,
    "kind": "growth",
-   "text": "By how much did McDonald's' total assets change in the fiscal year ended 2011-12-31, as known on 2026-11-03?",
+   "text": "By how much did McDonald's total assets change in the fiscal year ended 2011-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -4789,7 +4789,7 @@
   {
    "id": 131,
    "kind": "growth",
-   "text": "By how much did McDonald's' total assets change in the fiscal year ended 2016-12-31, as known on 2026-11-03?",
+   "text": "By how much did McDonald's total assets change in the fiscal year ended 2016-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -5823,7 +5823,7 @@
   {
    "id": 153,
    "kind": "growth",
-   "text": "By how much did McDonald's' operating cash flow change in the fiscal year ended 2010-12-31, as known on 2026-11-03?",
+   "text": "By how much did McDonald's operating cash flow change in the fiscal year ended 2010-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -6998,7 +6998,7 @@
   {
    "id": 178,
    "kind": "growth",
-   "text": "By how much did McDonald's' operating income change in the fiscal year ended 2021-12-31, as known on 2026-11-03?",
+   "text": "By how much did McDonald's operating income change in the fiscal year ended 2021-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -8596,7 +8596,7 @@
   {
    "id": 212,
    "kind": "margin",
-   "text": "What was McDonald's' net income as a share of revenue for the fiscal year ended 2008-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's net income as a share of revenue for the fiscal year ended 2008-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -9160,7 +9160,7 @@
   {
    "id": 224,
    "kind": "margin",
-   "text": "What was McDonald's' net income as a share of revenue for the fiscal year ended 2023-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's net income as a share of revenue for the fiscal year ended 2023-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -9301,7 +9301,7 @@
   {
    "id": 227,
    "kind": "margin",
-   "text": "What was McDonald's' operating income as a share of revenue for the fiscal year ended 2010-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's operating income as a share of revenue for the fiscal year ended 2010-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -9442,7 +9442,7 @@
   {
    "id": 230,
    "kind": "margin",
-   "text": "What was McDonald's' operating income as a share of revenue for the fiscal year ended 2018-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's operating income as a share of revenue for the fiscal year ended 2018-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -9724,7 +9724,7 @@
   {
    "id": 236,
    "kind": "margin",
-   "text": "What was McDonald's' net income as a share of revenue for the fiscal year ended 2024-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's net income as a share of revenue for the fiscal year ended 2024-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -9959,7 +9959,7 @@
   {
    "id": 241,
    "kind": "margin",
-   "text": "What was McDonald's' operating income as a share of revenue for the fiscal year ended 2012-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's operating income as a share of revenue for the fiscal year ended 2012-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -10006,7 +10006,7 @@
   {
    "id": 242,
    "kind": "margin",
-   "text": "What was McDonald's' operating income as a share of revenue for the fiscal year ended 2017-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's operating income as a share of revenue for the fiscal year ended 2017-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -10053,7 +10053,7 @@
   {
    "id": 243,
    "kind": "margin",
-   "text": "What was McDonald's' net income as a share of revenue for the fiscal year ended 2016-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's net income as a share of revenue for the fiscal year ended 2016-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -10476,7 +10476,7 @@
   {
    "id": 252,
    "kind": "margin",
-   "text": "What was McDonald's' net income as a share of revenue for the fiscal year ended 2011-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's net income as a share of revenue for the fiscal year ended 2011-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -12168,7 +12168,7 @@
   {
    "id": 288,
    "kind": "margin",
-   "text": "What was McDonald's' operating income as a share of revenue for the fiscal year ended 2020-12-31, as known on 2026-11-03?",
+   "text": "What was McDonald's operating income as a share of revenue for the fiscal year ended 2020-12-31, as known on 2026-11-03?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -14316,7 +14316,7 @@
   {
    "id": 348,
    "kind": "restated",
-   "text": "What was McDonald's' revenue for the fiscal year ended 2018-12-31, as known on 2021-02-22?",
+   "text": "What was McDonald's revenue for the fiscal year ended 2018-12-31, as known on 2021-02-22?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -14910,7 +14910,7 @@
   {
    "id": 366,
    "kind": "restated",
-   "text": "What was McDonald's' revenue for the fiscal year ended 2019-12-31, as known on 2021-02-22?",
+   "text": "What was McDonald's revenue for the fiscal year ended 2019-12-31, as known on 2021-02-22?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -15075,7 +15075,7 @@
   {
    "id": 371,
    "kind": "restated",
-   "text": "What was McDonald's' inventory for the fiscal year ended 2023-12-31, as known on 2025-02-24?",
+   "text": "What was McDonald's inventory for the fiscal year ended 2023-12-31, as known on 2025-02-24?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -15108,7 +15108,7 @@
   {
    "id": 372,
    "kind": "restated",
-   "text": "What was McDonald's' revenue for the fiscal year ended 2018-12-31, as known on 2021-02-23?",
+   "text": "What was McDonald's revenue for the fiscal year ended 2018-12-31, as known on 2021-02-23?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -16393,7 +16393,7 @@
   {
    "id": 419,
    "kind": "too early",
-   "text": "What was McDonald's' net income for the fiscal year ended 2019-12-31, as known on 2020-02-25?",
+   "text": "What was McDonald's net income for the fiscal year ended 2019-12-31, as known on 2020-02-25?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -16602,7 +16602,7 @@
   {
    "id": 430,
    "kind": "too early",
-   "text": "What was McDonald's' shareholders' equity for the fiscal year ended 2022-12-31, as known on 2023-02-23?",
+   "text": "What was McDonald's shareholders' equity for the fiscal year ended 2022-12-31, as known on 2023-02-23?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -16735,7 +16735,7 @@
   {
    "id": 437,
    "kind": "too early",
-   "text": "What was McDonald's' net income for the fiscal year ended 2023-12-31, as known on 2024-02-21?",
+   "text": "What was McDonald's net income for the fiscal year ended 2023-12-31, as known on 2024-02-21?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -16792,7 +16792,7 @@
   {
    "id": 440,
    "kind": "too early",
-   "text": "What was McDonald's' net income for the fiscal year ended 2013-12-31, as known on 2014-02-23?",
+   "text": "What was McDonald's net income for the fiscal year ended 2013-12-31, as known on 2014-02-23?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -17115,7 +17115,7 @@
   {
    "id": 457,
    "kind": "too early",
-   "text": "What was McDonald's' operating cash flow for the fiscal year ended 2024-12-31, as known on 2025-02-24?",
+   "text": "What was McDonald's operating cash flow for the fiscal year ended 2024-12-31, as known on 2025-02-24?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -17134,7 +17134,7 @@
   {
    "id": 458,
    "kind": "too early",
-   "text": "What was McDonald's' net income for the fiscal year ended 2018-12-31, as known on 2019-02-21?",
+   "text": "What was McDonald's net income for the fiscal year ended 2018-12-31, as known on 2019-02-21?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -17609,7 +17609,7 @@
   {
    "id": 483,
    "kind": "too early",
-   "text": "What was McDonald's' shareholders' equity for the fiscal year ended 2020-12-31, as known on 2021-02-22?",
+   "text": "What was McDonald's shareholders' equity for the fiscal year ended 2020-12-31, as known on 2021-02-22?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [
@@ -17723,7 +17723,7 @@
   {
    "id": 489,
    "kind": "too early",
-   "text": "What was McDonald's' operating income for the fiscal year ended 2024-12-31, as known on 2025-02-24?",
+   "text": "What was McDonald's operating income for the fiscal year ended 2024-12-31, as known on 2025-02-24?",
    "company": "McDonald's",
    "cik": 63908,
    "metrics": [

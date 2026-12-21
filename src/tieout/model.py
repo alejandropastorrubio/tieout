@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 from typing import Iterable, Protocol
 
-from .exam import Answer, Question, compute, year_before
+from .exam import Answer, Question, compute, possessive, year_before
 from .facts import COMPANIES, METRICS, Fact, Store
 
 
@@ -45,16 +45,12 @@ def ask(model: Model, store: Store, questions: Iterable[Question]) -> list[Answe
     return [model.answer(q.text, retrieve(store, q)) for q in questions]
 
 
-def _possessive(name: str) -> str:
-    return name + ("'" if name.endswith("s") else "'s")
-
-
 def _alt(words: Iterable[str]) -> str:
     """A regex alternation that tries longer words first."""
     return "|".join(map(re.escape, sorted(words, key=len, reverse=True)))
 
 
-_NAME = _alt(_possessive(n) for n in COMPANIES.values())
+_NAME = _alt(possessive(n) for n in COMPANIES.values())
 _METRIC = _alt(METRICS)
 _TAIL = r" for the fiscal year ended (?P<end>\d{4}-\d{2}-\d{2}), as known on (?P<as_of>\d{4}-\d{2}-\d{2})\?$"
 _FORMS = {
@@ -63,7 +59,7 @@ _FORMS = {
                          r"(?P<end>\d{4}-\d{2}-\d{2}), as known on (?P<as_of>\d{4}-\d{2}-\d{2})\?$"),
     "ratio": re.compile(rf"^What was (?P<name>{_NAME}) (?P<m>{_METRIC}) as a share of (?P<d>{_METRIC}){_TAIL}"),
 }
-_CIK = {_possessive(n): cik for cik, n in COMPANIES.items()}
+_CIK = {possessive(n): cik for cik, n in COMPANIES.items()}
 
 
 def _read(question: str, facts: list[Fact]):
