@@ -6,7 +6,7 @@ Up to eight equal workers share one run. Nobody hands out tasks: each worker cla
 
 The session that starts the run is worker 1. It is a worker like the others, plus it opens and closes the run.
 
-1. Prepare `claude/daily` in the main checkout, as `CLAUDE.md` says. From then on, nobody edits files there: that checkout only receives merges.
+1. Prepare `claude/daily` in the main checkout, as `CLAUDE.md` says: fetch first and check the remote branch and the open pull request, because a fresh clone may hold only `main`. Read the roadmap from `claude/daily`. From then on, nobody edits files there: that checkout only receives merges.
 2. Count the roadmap items that are ready: not ticked, not marked "Needs Alejandro", with everything under "Needs" ticked, and with files that no other ready item changes. Call that number n.
 3. Start n - 1 subagents in the background, never more than seven, named `worker-2` to `worker-8`. Give each the same prompt: "You are worker-N. Read CLAUDE.md and docs/workers.md, then follow the loop." If n is 1, work alone.
 4. When a merge makes more items ready than there are workers running, start more, up to the limit.
@@ -38,7 +38,7 @@ The repository is public, but so are the journal and the pull request built from
 ## The loop
 
 1. **Gather context.** Read the board, the roadmap and the latest `claude/daily`.
-2. **Claim.** Append a `CLAIM`, then read the board again. If an earlier line claims the same piece or the same files, yours loses: append that you drop it and choose another. An item is also ready when the board shows a `DONE` for everything it needs. If nothing is ready, skip to step 6.
+2. **Claim.** Read the whole board, not only its end. Append a `CLAIM`, then read the board again. If an earlier line claims the same piece or the same files, yours loses: append that you drop it and choose another. An item is also ready when the board shows a `DONE` for everything it needs. If nothing is ready, skip to step 6.
 3. **Build** in your own worktree, outside the main checkout: `git worktree add -b worker-N/<topic> ../worker-N-<topic> claude/daily`. `README.md`, lockfiles and generated files such as results tables are shared, so leave them out of your claim and change only what your piece needs. Post each `FACT` and `FAIL` when you find it, not at the end. Do not edit `ROADMAP.md` or `JOURNAL.md`: put splits, results and anything marked "Needs Alejandro" on the board, and worker 1 writes them down once.
 4. **Verify.** Merge the latest `claude/daily` into your branch, regenerate generated files instead of merging them by hand, run all the tests, confirm the item's "Done when", commit and append `READY`.
 5. **Merge, after a peer's check.** The author never checks their own work. The peer reads the diff, runs the tests on that exact commit, tries to break it, and appends `CHECKED` or a `FAIL` with the case that breaks it. After `CHECKED`, run `git merge --ff-only worker-N/<topic>` in the main checkout and append `DONE`. If git refuses, `claude/daily` has moved: merge it into your branch, run all the tests and try again. Ask for a new check only if you had to resolve a conflict or change code; otherwise the first one stands.
@@ -57,5 +57,6 @@ Worker 1 waits for the others and then:
 3. Runs all the tests on `claude/daily`.
 4. Updates `ROADMAP.md`, and writes one journal entry that keeps every `FACT` and `FAIL` worth knowing next time. The board is lost when the session ends.
 5. Pushes `claude/daily` only, never the `worker-N/` branches, and updates the pull request. The description lists each piece with its commit, how to check it and who checked it. If GitHub refuses the push because it changes `.github/workflows/`, revert those commits, push the rest and mark it "Needs Alejandro".
+6. Merges the pull request if every condition in step 6 of `CLAUDE.md` holds, and says so in the journal and the summary. Otherwise it leaves the pull request open and says why.
 
 If subagents are not available in the session, worker 1 does one piece alone, checks it with a fresh read of the diff, and says in the journal that no peer checked it.

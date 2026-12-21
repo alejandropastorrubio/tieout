@@ -25,6 +25,8 @@ Learned:
 
 Not verified: CI has not run on this push yet; the page was checked in headless Chromium only.
 
+After the run, at Alejandro's request: `CLAUDE.md` and `docs/workers.md` now hold the lessons above (fetch the remote branch before planning, read the whole board before claiming) and let the agent merge the "Daily progress" pull request itself once every piece is peer-checked, CI has passed and nothing waits for a decision. Pull request #2 was merged under that rule.
+
 Next: T18, T19 and T20 are ready. T8 and T11 wait on Alejandro; T12 waits on T8.
 
 Needs Alejandro:
@@ -32,7 +34,6 @@ Needs Alejandro:
 - T8: an API key in an environment variable and a budget.
 - T11: allow www.sec.gov and data.sec.gov in the cloud environment, or run `uv run python -m tieout.fetch` locally.
 - T13: choose a licence.
-- CLAUDE.md still says "35 tests and 2 expected failures"; agents leave that file to you.
 
 ## 2026-12-20: nine roadmap items in, no model yet
 
