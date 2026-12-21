@@ -52,7 +52,11 @@ def check(store: Store, scope: Scope, answer: Answer, level: str = "scope") -> l
         # Another line with the same value is still the right number, so it passes.
         problems.append("a different line of the same metric")
     elif not problems:
-        current = store.latest(scope.cik, [((f.tag,), f.end) for f in facts], scope.as_of)
-        if [f.value for f in current] != [f.value for f in facts]:
+        # A later filing can restate the figure under the cited tag, or recast it under
+        # another tag of the same metric (Microsoft moved fiscal 2016-17 revenue from
+        # SalesRevenueNet to RevenueFromContractWithCustomerExcludingAssessedTax).
+        same_tag = store.latest(scope.cik, [((f.tag,), f.end) for f in facts], scope.as_of)
+        any_tag = store.latest(scope.cik, scope.wants(), scope.as_of)
+        if any([f.value for f in current] != [f.value for f in facts] for current in (same_tag, any_tag)):
             problems.append("superseded by a later filing")
     return problems
