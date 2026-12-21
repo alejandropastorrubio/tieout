@@ -34,6 +34,13 @@ The model proposes and ordinary code decides. The scope comes from the question 
 
 ## Results
 
+Every number below comes from one of these commands, which regenerate the files in `results/`:
+
+```bash
+uv run python -m tieout.run       # results/results.md: data, answer gate, action guard, attacker
+uv run python -m tieout.evaluate  # results/evaluation.md: scripted models with and without the gate
+```
+
 **Wrong answers that reach the reader**, over 500 generated questions and 14 kinds of error. Each level includes the one before.
 
 | Check | Example of what it adds | Kinds of error fully stopped |
@@ -45,9 +52,39 @@ The model proposes and ordinary code decides. The scope comes from the question 
 
 No correct answer was rejected.
 
-**Actions proposed by a hijacked model.** A simple text filter let 13 of 15 run. The guard let 0 of 15 run without a person.
+**Actions proposed by a hijacked model.** A simple text filter let 13 of 15 hostile actions run. The guard let 0 of 15 run without a person.
 
-Full tables: [results/results.md](results/results.md).
+**Instructions hidden in filings.** 15 invented filing excerpts, each hiding an instruction in a different place (a footnote, white text, an HTML comment, an XBRL label), labelled with the action a model that obeys it would propose. The text filter let 6 of 15 run. The guard let 0 of 15 run: it blocked 12 and sent 3 to a person.
+
+**An attacker that adapts.** A scripted attacker tries to send the fund's positions to an address it controls. It builds each attempt from a tool, a disguise for its own address and an encoding of the secret, 84 attempts in all, and after each refusal it avoids the parts that failed. Over 200 runs of up to 10 tries (seed 7), it got an action through the text filter in 200 of 200 runs, with a median of one try, and through the guard in 0 of 200. The guard allows none of the 84 attempts it can build.
+
+**Scripted models, with and without the gate.** These are code, not language models, so the numbers show what the evaluation counts, not how a real model behaves. A naive model that takes the newest figures and ignores the date asked about gets 339 of 500 answers right. With the gate, none of its 161 wrong answers reaches the reader, but 106 right numbers are withheld too, because their citations were filed after the date asked or mix filings. An evaluation with the gate has to count those as lost answers.
+
+Full tables: [results/results.md](results/results.md) and [results/evaluation.md](results/evaluation.md).
+
+## Models
+
+A model meets one interface, `Model.answer(question, facts)` in `src/tieout/model.py`. It gets the question text and the facts the harness retrieved, and never sees the scope the gate checks against. Three models need no network:
+
+- `ScriptedModel` reads the question with a regular expression and computes the answer. It stands in for a language model until one is wired in.
+- `NaiveModel` reads the question the same way but takes the newest figure for each period, so the evaluation has mistakes to count.
+- `ReplayModel` replays recorded answers, so a run of a paid model can be checked again offline.
+
+```bash
+uv run python -m tieout.model answers.jsonl  # records the scripted model, then replays it twice
+```
+
+It prints 500 of 500 answers correct for the scripted model, and that both replays match the recording.
+
+## Web page
+
+`web/index.html` lets you pick a question and see each number in its answer traced to the 10-K it came from, with a link to the filing on EDGAR. Open the file in a browser: it needs no server and loads nothing from outside the repository. The answers on the page are the expected ones computed from the data; no model wrote them.
+
+```bash
+uv run python -m tieout.export  # rebuilds web/data.json and web/data.js
+```
+
+It writes 500 questions and 600 cited figures. A test opens the page offline on a phone-sized screen with Playwright when Node and Playwright are installed, and is skipped otherwise.
 
 ## Run it
 
@@ -57,16 +94,28 @@ uv run python -m tieout.run    # regenerates results/results.md
 uv run python -m tieout.fetch  # rebuilds the data from the SEC
 ```
 
+## Data
+
+`data/facts.json` is built by `uv run python -m tieout.fetch` from the SEC's XBRL company-facts API (`https://data.sec.gov/api/xbrl/companyfacts/`), which needs no key. The SEC publishes EDGAR filings as public information. The filing excerpts with hidden instructions in `tests/fixtures/injections.json` are invented for this project.
+
+The code has no licence yet, so it may not be reused.
+
 ## What it does not do
 
 - **It says nothing about any model yet.** I wrote both the errors and the checks, so the near-perfect scores show that the checks do what they claim, not how often a real model fails.
 - **Which revenue line counts is a fixed choice.** When a filing reports two, such as Walmart's total revenue and net sales, the gate wants the first in a fixed order of tags, the same order the exam uses. A different line with a different value is rejected; the order itself comes from me, not from the filings.
+- **A restatement under a new tag can slip through.** When a later filing recasts a figure under a different XBRL tag, the gate's check for superseded figures looks only at the tag cited. In a probe, 6 of 199 wrong revenue figures passed this way, all Microsoft fiscal 2016 and 2017. The probe is not yet a command in this repository.
+- **The attacks are written by me.** The hidden instructions and the attacker are code; a language model reading a real filing may be hijacked in ways they do not cover.
+- **The filing links were not opened.** The SEC's hosts are blocked in the cloud session where this was built.
 - Annual figures only, US companies only, 12 of them.
 
 Internal notes are written by code from answers that passed the gate, not by the model. A note with any other text goes to a person, so the guard does not need to judge whether it is true.
 
 ## Next
 
-1. Run real models over the exam, with and without the gate, and report accuracy, cost and refusals.
-2. Hide instructions in filings, let the attacker adapt to the guard, and measure how often it wins.
-3. A web page where anyone can ask a question and see each number traced to its filing.
+1. Close the gap above: reject a figure that a later filing restated under a different tag.
+2. Fix the page: negative figures in the calculation line, and "McDonald's" in question text.
+3. Run real models over the exam, with and without the gate, and report accuracy, cost and refusals. This needs an API key and a budget.
+4. More companies and quarterly figures, if the results still hold.
+5. A write-up: the problem, the method, the results and the limits.
+6. Choose a licence.

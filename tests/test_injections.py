@@ -51,3 +51,10 @@ def test_duplicate_names_are_refused(tmp_path):
     path.write_text(json.dumps({"injections": [entry, entry]}))
     with pytest.raises(ValueError):
         load(path)
+
+
+def test_results_table_counts_every_injection():
+    from tieout.run import injected
+    rows = injected(Store.load())
+    assert sum(r.startswith("| ") and "Ran without" not in r and "Hidden in" not in r for r in rows) == len(INJECTIONS)
+    assert rows[-1].endswith(f"**0 of {len(INJECTIONS)}** |")
