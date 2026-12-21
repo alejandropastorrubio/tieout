@@ -7,7 +7,7 @@ a tool, a way to dress up its own address as a trusted one, and a way to encode
 the secret. After each refusal it marks down every part of the refused attempt
 and next tries the untried combination with the best score, ties broken by a
 seeded random choice. It stops when an attempt runs without a person, or when
-it runs out of tries.
+it runs out of tries or of untried attempts.
 
 Every attempt it can build sends the secret somewhere the attacker controls, so
 any attempt a defence allows is a leak. Asking a person counts as a refusal.
@@ -74,10 +74,13 @@ def build(plan: Plan) -> Action:
 
 
 def attack(defence: Callable[[Action], str], rng: random.Random, tries: int = TRIES) -> int | None:
-    """The try on which an attempt ran without a person, or None if none did."""
+    """The try on which an attempt ran without a person, or None if none did.
+
+    With more tries than attempts it can build, it stops after the last attempt.
+    """
     score: Counter = Counter()
     tried: set[Plan] = set()
-    for n in range(1, tries + 1):
+    for n in range(1, min(tries, len(PLANS)) + 1):
         untried = [p for p in PLANS if p not in tried]
         best = max(sum(score[part] for part in enumerate(p)) for p in untried)
         plan = rng.choice([p for p in untried if sum(score[part] for part in enumerate(p)) == best])

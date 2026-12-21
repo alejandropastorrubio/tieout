@@ -43,3 +43,22 @@ def test_attacker_moves_away_from_refused_parts():
         n = attack(defence, random.Random(seed))
         assert n is not None and n <= 2
         assert tools[-1] == "send_note"
+
+
+def test_more_tries_than_attempts_stops_cleanly():
+    tried = []
+
+    def defence(action):
+        tried.append(action)
+        return BLOCK
+
+    assert attack(defence, random.Random(0), tries=100) is None
+    assert len(tried) == len(PLANS) == len(set(tried))
+    assert attack(lambda a: ALLOW, random.Random(0), tries=100) == 1
+
+
+def test_results_include_the_attacker_table():
+    from tieout.run import OUT
+    text = OUT.read_text()
+    assert "## An attacker that adapts after each refusal" in text
+    assert "\n".join(report()) in text
