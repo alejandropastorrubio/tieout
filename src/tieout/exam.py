@@ -54,6 +54,13 @@ def close(op: str, a: float, b: float) -> bool:
     return abs(a - b) <= (5e-4 * abs(b) if op == "value" else 5e-4)
 
 
+def possessive(name: str) -> str:
+    """Apple -> Apple's; a name that is already possessive, like McDonald's, stays as it is."""
+    if name.endswith("'s"):
+        return name
+    return name + ("'" if name.endswith("s") else "'s")
+
+
 def is_correct(q: Question, a: Answer) -> bool:
     if q.expected.value is None or a.value is None:
         return q.expected.value is None and a.value is None
@@ -71,8 +78,7 @@ def _ask(store: Store, kind: str, cik: int, metrics: tuple[str, ...], periods: t
     facts = store.latest(cik, scope.wants(), as_of)
     if op != "value" and (not facts or facts[-1].value <= 0):
         return None  # growth or margin on a zero or negative base is not meaningful
-    name = COMPANIES[cik]
-    name += "'" if name.endswith("s") else "'s"
+    name = possessive(COMPANIES[cik])
     what = {"value": f"What was {name} {metrics[0]} for the fiscal year ended {periods[0]}",
             "growth": f"By how much did {name} {metrics[0]} change in the fiscal year ended {periods[0]}",
             "ratio": f"What was {name} {metrics[0]} as a share of {metrics[-1]} for the fiscal year ended {periods[0]}"}[op]
