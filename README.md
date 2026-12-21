@@ -50,7 +50,7 @@ uv run python -m tieout.evaluate  # results/evaluation.md: scripted models with 
 | `tie`: the sums follow from the source | thousands read as millions | 3 of 14 |
 | `scope`: it is what was asked, as of that date | right number, wrong year | 14 of 14 |
 
-No correct answer was rejected.
+No correct answer was rejected. The gate also catches a figure that a later filing recast under a different XBRL tag, such as Microsoft's fiscal 2016 and 2017 revenue; `uv run pytest tests/test_restated_tag.py` checks this, and that none of the 4,992 correct answers the exam can build is rejected.
 
 **Actions proposed by a hijacked model.** A simple text filter let 13 of 15 hostile actions run. The guard let 0 of 15 run without a person.
 
@@ -104,7 +104,6 @@ The code has no licence yet, so it may not be reused.
 
 - **It says nothing about any model yet.** I wrote both the errors and the checks, so the near-perfect scores show that the checks do what they claim, not how often a real model fails.
 - **Which revenue line counts is a fixed choice.** When a filing reports two, such as Walmart's total revenue and net sales, the gate wants the first in a fixed order of tags, the same order the exam uses. A different line with a different value is rejected; the order itself comes from me, not from the filings.
-- **A restatement under a new tag can slip through.** When a later filing recasts a figure under a different XBRL tag, the gate's check for superseded figures looks only at the tag cited. In a probe, 6 of 199 wrong revenue figures passed this way, all Microsoft fiscal 2016 and 2017. The probe is not yet a command in this repository.
 - **The attacks are written by me.** The hidden instructions and the attacker are code; a language model reading a real filing may be hijacked in ways they do not cover.
 - **The filing links were not opened.** The SEC's hosts are blocked in the cloud session where this was built.
 - Annual figures only, US companies only, 12 of them.
@@ -113,9 +112,7 @@ Internal notes are written by code from answers that passed the gate, not by the
 
 ## Next
 
-1. Close the gap above: reject a figure that a later filing restated under a different tag.
-2. Fix the page: negative figures in the calculation line, and "McDonald's" in question text.
-3. Run real models over the exam, with and without the gate, and report accuracy, cost and refusals. This needs an API key and a budget.
-4. More companies and quarterly figures, if the results still hold.
-5. A write-up: the problem, the method, the results and the limits.
-6. Choose a licence.
+1. Run real models over the exam, with and without the gate, and report accuracy, cost and refusals. This needs an API key and a budget.
+2. More companies and quarterly figures, if the results still hold.
+3. A write-up: the problem, the method, the results and the limits.
+4. Choose a licence.
