@@ -1,9 +1,11 @@
+import json
+
 import pytest
 
-from tieout.evaluate import OUT, evaluate, render
+from tieout.evaluate import OUT, evaluate, main, render, table
 from tieout.exam import build
 from tieout.facts import Store
-from tieout.model import NaiveModel, ScriptedModel
+from tieout.model import NaiveModel, ScriptedModel, ask, record
 
 
 @pytest.fixture(scope="module")
@@ -38,3 +40,34 @@ def test_committed_table_is_up_to_date_and_labelled_as_scripted():
     committed = OUT.read_text()
     assert render() == committed
     assert "scripted code, not language models" in committed
+
+
+@pytest.mark.parametrize("model", [ScriptedModel(), NaiveModel()])
+def test_replay_prints_the_table_of_the_recorded_model_and_writes_nothing(tmp_path, capsys, store, questions, model):
+    path = tmp_path / "answers.jsonl"
+    record(questions, ask(model, store, questions), path)
+    before = {p: p.read_bytes() for p in OUT.parent.iterdir()}
+    main(["--replay", str(path)])
+    printed = capsys.readouterr().out
+    assert "\n".join(table("answers.jsonl", evaluate(model, store, questions))) in printed
+    assert printed.startswith("# Evaluation of recorded answers: answers.jsonl\n")
+    assert {p: p.read_bytes() for p in OUT.parent.iterdir()} == before
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_replay_stops_with_a_message_when_the_file_cannot_be_scored(tmp_path, store, questions):
+    path = tmp_path / "answers.jsonl"
+    answers = ask(ScriptedModel(), store, questions)
+    record(questions[:-1], answers[:-1], path)
+    with pytest.raises(SystemExit, match="no answer for 1 of 500 exam questions"):
+        main(["--replay", str(path)])
+    record(questions, answers, path)
+    first, *rest = path.read_text().splitlines()
+    path.write_text("\n".join([json.dumps(json.loads(first) | {"value": "12"}), *rest]))
+    with pytest.raises(SystemExit, match="must be a number or null"):
+        main(["--replay", str(path)])
+    path.write_text('{"question": "What was it?"}\n')
+    with pytest.raises(SystemExit, match="not a file of recorded answers"):
+        main(["--replay", str(path)])
+    with pytest.raises(SystemExit, match="No such file"):
+        main(["--replay", str(tmp_path / "missing.jsonl")])
