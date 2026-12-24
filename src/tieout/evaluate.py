@@ -69,7 +69,8 @@ def evaluate(model: Model, store: Store, questions: list[Question]) -> dict[str,
 
 
 def _pct(n: int, d: int) -> str:
-    return f"{n} ({n / d:.0%})" if d else "0"
+    # One decimal, so that one wrong answer in 500 does not print as 0%.
+    return f"{n} ({n / d:.1%})" if d else "0"
 
 
 def table(name: str, scores: dict[str, Score]) -> list[str]:

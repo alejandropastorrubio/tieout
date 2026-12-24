@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from tieout.evaluate import OUT, evaluate, main, render, table
+from tieout.evaluate import OUT, Score, evaluate, main, render, table
 from tieout.exam import build
 from tieout.facts import Store
 from tieout.model import NaiveModel, ScriptedModel, ask, record
@@ -71,3 +71,8 @@ def test_replay_stops_with_a_message_when_the_file_cannot_be_scored(tmp_path, st
         main(["--replay", str(path)])
     with pytest.raises(SystemExit, match="No such file"):
         main(["--replay", str(tmp_path / "missing.jsonl")])
+
+
+def test_one_wrong_answer_in_500_does_not_print_as_zero_percent():
+    s = Score(questions=500, correct=499, shown_correct=499, shown_wrong=1)
+    assert "| 499 (99.8%) | 1 (0.2%) | 1 (0.2%) |" in table("model", {"all": s})[-1]
