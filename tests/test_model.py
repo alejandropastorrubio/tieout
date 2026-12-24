@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from tieout.exam import Answer, build, is_correct
@@ -51,3 +53,32 @@ def test_replay_refuses_a_question_it_did_not_record(tmp_path, store, questions,
     record(questions[:1], scripted[:1], path)
     with pytest.raises(KeyError):
         ReplayModel.load(path).answer(questions[1].text, [])
+
+
+ROW = {"question": "Q?", "value": 1.5, "op": "value", "cites": ["a/b/c"]}
+
+
+def test_load_accepts_numbers_refusals_and_blank_lines(tmp_path):
+    path = tmp_path / "answers.jsonl"
+    rows = [ROW, ROW | {"question": "Whole?", "value": -3}, ROW | {"question": "None?", "value": None, "cites": []}]
+    path.write_text("\n\n".join(map(json.dumps, rows)) + "\n")
+    assert ReplayModel.load(path).answers == {
+        "Q?": Answer(1.5, "value", ("a/b/c",)), "Whole?": Answer(-3, "value", ("a/b/c",)), "None?": Answer(None)}
+
+
+@pytest.mark.parametrize("line, message", [
+    (json.dumps(ROW), r"line 2 records a question a second time: Q\?"),
+    (json.dumps(ROW | {"value": 2.5}), r"line 2 records a question a second time: Q\?"),
+    *((json.dumps(ROW | {"question": "R?", "value": v}), r"line 2: the value must be a number or null: R\?")
+      for v in ("12", "", True, [1.0], {}, float("nan"), float("inf"), 10**400)),
+    *((json.dumps(ROW | {"question": "R?", "cites": c}), r"line 2: cites must be a list of strings: R\?")
+      for c in ("a/b/c", None, [["a/b/c"]], [5], [None], {"a/b/c": 1})),
+    (json.dumps(ROW | {"question": ["R?"]}), "line 2: the question must be a string"),
+    *((text, "line 2 is not a JSON object with question, value, op and cites")
+      for text in ("hello", "[1, 2]", '"text"', "7", "null", '{"question": "R?", "value": 1}', '{"question": ')),
+])
+def test_load_rejects_a_line_it_cannot_score(tmp_path, line, message):
+    path = tmp_path / "answers.jsonl"
+    path.write_text(json.dumps(ROW) + "\n" + line + "\n")
+    with pytest.raises(ValueError, match=message):
+        ReplayModel.load(path)

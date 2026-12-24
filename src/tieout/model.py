@@ -121,6 +121,11 @@ class NaiveModel:
         return _answer(op, found)
 
 
+def _is_number(value: object) -> bool:
+    """True for a finite number. JSON as Python reads it also allows true, NaN, Infinity and integers no float can hold."""
+    return type(value) in (int, float) and abs(value) <= sys.float_info.max
+
+
 class ReplayModel:
     """Gives back recorded answers. A question that was not recorded is an error, not a guess."""
 
@@ -129,11 +134,25 @@ class ReplayModel:
 
     @classmethod
     def load(cls, path: Path) -> "ReplayModel":
-        answers = {}
-        for line in Path(path).read_text().splitlines():
-            if line.strip():
+        """Reads a recording. A line that could not be scored as it stands is a ValueError that names the line."""
+        answers: dict[str, Answer] = {}
+        for n, line in enumerate(Path(path).read_text().splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
                 row = json.loads(line)
-                answers[row["question"]] = Answer(row["value"], row["op"], tuple(row["cites"]))
+                question, value, op, cites = (row[k] for k in ("question", "value", "op", "cites"))
+            except (KeyError, TypeError, ValueError) as e:
+                raise ValueError(f"line {n} is not a JSON object with question, value, op and cites") from e
+            if not isinstance(question, str):
+                raise ValueError(f"line {n}: the question must be a string")
+            if question in answers:
+                raise ValueError(f"line {n} records a question a second time: {question}")
+            if value is not None and not _is_number(value):
+                raise ValueError(f"line {n}: the value must be a number or null: {question}")
+            if not isinstance(cites, list) or not all(isinstance(c, str) for c in cites):
+                raise ValueError(f"line {n}: cites must be a list of strings: {question}")
+            answers[question] = Answer(value, op, tuple(cites))
         return cls(answers)
 
     def answer(self, question: str, facts: list[Fact]) -> Answer:

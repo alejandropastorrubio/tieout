@@ -116,15 +116,9 @@ def render() -> str:
 
 def render_replay(path: Path) -> str:
     """The table for a file of recorded answers. Raises ValueError if the file cannot be scored in full."""
+    model = ReplayModel.load(path)
     store = Store.load()
     questions = build(store)
-    try:
-        model = ReplayModel.load(path)
-    except (KeyError, TypeError, ValueError) as e:
-        raise ValueError(f"not a file of recorded answers ({type(e).__name__}: {e})") from e
-    text_values = [text for text, a in model.answers.items() if not isinstance(a.value, (int, float, type(None)))]
-    if text_values:
-        raise ValueError(f"the value must be a number or null, but is not for: {text_values[0]}")
     missing = [q.text for q in questions if q.text not in model.answers]
     if missing:
         raise ValueError(f"no answer for {len(missing)} of {len(questions)} exam questions, the first: {missing[0]}")
