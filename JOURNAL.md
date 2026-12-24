@@ -36,6 +36,8 @@ What went wrong: worker-1 announced on the board that T20 was merged when git ha
 
 Not verified: no filing was opened, because the SEC's hosts are still blocked here (proxy 403), so what Johnson & Johnson's tag holds rests on a search summary. Nothing here says anything about a real model.
 
+Merge: this run is pull request #4. Every piece has a peer's check and nothing on the branch waits for a decision, so worker-1 merges it under step 6 of `CLAUDE.md` once CI has passed on the commit that adds this line.
+
 Next: T26 is the only ready item, and it is small. After it, everything waits on T8 or T11, so the roadmap needs a decision or new items.
 
 Needs Alejandro:
