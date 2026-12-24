@@ -64,10 +64,10 @@ def test_replay_stops_with_a_message_when_the_file_cannot_be_scored(tmp_path, st
     record(questions, answers, path)
     first, *rest = path.read_text().splitlines()
     path.write_text("\n".join([json.dumps(json.loads(first) | {"value": "12"}), *rest]))
-    with pytest.raises(SystemExit, match="must be a number or null"):
+    with pytest.raises(SystemExit, match="line 1: the value must be a number or null"):
         main(["--replay", str(path)])
     path.write_text('{"question": "What was it?"}\n')
-    with pytest.raises(SystemExit, match="not a file of recorded answers"):
+    with pytest.raises(SystemExit, match="line 1 is not a JSON object with question, value, op and cites"):
         main(["--replay", str(path)])
     with pytest.raises(SystemExit, match="No such file"):
         main(["--replay", str(tmp_path / "missing.jsonl")])
