@@ -46,6 +46,14 @@ def test_the_cut_off_sits_in_a_gap_in_the_data(first_filed):
     assert (len(late), min(late)) == (165, 391)
 
 
+def test_a_late_first_filing_is_a_later_years_report(store, first_filed):
+    newest = {}
+    for f in store.facts:
+        newest[f.cik, f.filed] = max(f.end, newest.get((f.cik, f.filed), f.end))
+    for (cik, _, end), filed in first_filed.items():
+        assert (newest[cik, filed] == end) == (days(end, filed) <= OWN_REPORT_DAYS)
+
+
 def test_exam_asks_too_early_only_where_the_year_has_its_own_filing(store, first_filed):
     asked = {(q.scope.cik, q.scope.metrics[0], q.scope.periods[0]): q
              for q in build(store, per_kind=100000) if q.expected.value is None}
