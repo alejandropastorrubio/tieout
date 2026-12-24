@@ -38,9 +38,9 @@ METRICS: dict[str, tuple[tuple[str, ...], bool]] = {
 }
 TAG_TO_METRIC = {tag: m for m, (tags, _) in METRICS.items() for tag in tags}
 
-# (company, tag) pairs where the tag does not hold the metric its name suggests, so its figures
-# are not loaded. Johnson & Johnson uses this one for acquired in-process research only: $483m in
-# fiscal 2023, when its research and development expense was about $15bn.
+# (company, tag) pairs where the tag does not seem to hold the metric its name suggests, so its
+# figures are not loaded. Johnson & Johnson's are 0% to 2.1% of revenue, and a web search summary
+# lists the same amounts as charges for acquired in-process research. The filing was not opened.
 MISLEADING_TAGS = {(200406, "ResearchAndDevelopmentExpense")}
 
 

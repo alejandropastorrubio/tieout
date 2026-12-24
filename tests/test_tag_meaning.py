@@ -27,8 +27,23 @@ def raw():
 
 
 def test_only_johnson_and_johnson_jumps_in_the_raw_data(raw):
-    # Its tag holds acquired in-process research: 0, 0, 483m, 1,841m and 109m in fiscal 2021 to 2025.
+    # Its tag holds 0, 0, 483m, 1,841m and 109m in fiscal 2021 to 2025.
     assert [name for name, step in steps(raw).items() if step > 2] == ["Johnson & Johnson"]
+
+
+def test_its_figures_are_a_smaller_share_of_revenue_than_at_any_other_company(raw):
+    # The README quotes these shares.
+    shares = {}
+    for cik in COMPANIES:
+        for end in raw.periods(cik, RND):
+            found = [raw.lookup(cik, metric, end, "2026-12-31") for metric in (RND, "revenue")]
+            if all(found):
+                shares.setdefault(cik, {})[end] = found[0].value / found[1].value
+    odd = shares.pop(JNJ)
+    others = [s for by_year in shares.values() for s in by_year.values()]
+    assert f"{odd['2023-12-31']:.1%}" == "0.6%" and f"{max(odd.values()):.1%}" == "2.1%"
+    assert (len(shares), f"{min(others):.1%}", f"{max(others):.1%}") == (5, "2.2%", "15.4%")
+    assert max(odd.values()) < min(others)
 
 
 def test_loaded_figures_leave_it_out(raw):
