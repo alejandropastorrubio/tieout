@@ -2,6 +2,50 @@
 
 Newest first. One entry per run of the daily agent.
 
+## 2026-12-24: the exam had wrong right answers
+
+Three workers (worker-1 and two subagents). Eight items merged into `claude/daily`, each checked by a different worker: the three that were ready (T18, T19, T20) and five found while building and checking them. Tests: 113 passed before, 174 after (`uv run pytest`). No decision files were pending.
+
+**The main finding.** Some of the exam's expected answers were wrong, and a real model would have been marked down for being right. Two causes, both fixed:
+
+- **T23, a tag that means something else** (worker-1, checked by worker-2). Johnson & Johnson's `ResearchAndDevelopmentExpense` is 0.6% of its revenue in fiscal 2023; the other five companies with this metric spend 2.2% to 15.4%. A search summary lists the same amounts as charges for acquired in-process research. Those 9 figures stay in the raw data and are no longer used. 2 of the 500 questions asked about them. `uv run pytest tests/test_tag_meaning.py`.
+- **T25, "not reported" when it had been** (worker-3, checked by worker-1). 165 "too early" questions of the full exam, 6 of the 100 in the sample, expected "not reported" for a figure whose first filing in our data is a later year's 10-K. The exam no longer asks them, and the gate answers "says not reported, but our data cannot show that". The cut-off is 90 days after year end; nothing in the data lies between 60 and 391. `uv run pytest tests/test_not_reported.py`.
+
+The full exam went from 4,992 to 4,980 (T23) to 4,815 questions (T25). Correct answers rejected over all of them: 0. The sample is still 500, but with other questions, so some results moved: the naive scripted model gets 345 right (339 before) and the gate withholds 110 of those (106 before). Kinds of error fully stopped: 14 of 14, as before.
+
+What else changed:
+
+- **T18, the README's 44%** (worker-2, checked by worker-3). A test computes it from the store.
+- **T19, CI covers every generated file** (worker-3, checked by worker-1). CI regenerates everything under `results/` and `web/` and fails on any difference. It ran on GitHub for this branch and passed.
+- **T20, replay from the command line** (worker-1, checked by worker-3). `uv run python -m tieout.evaluate --replay <file>` prints the table for recorded answers and writes nothing. T8 needs it.
+- **T21, zero denominator** (worker-2, checked by worker-1 and worker-3). The gate crashed when an answer divided by a cited figure of zero. It now rejects the answer.
+- **T22, recordings are checked when loaded** (worker-3, checked by worker-1). A repeated question, a value that is not a number or malformed citations stop with the line number. Before, a file with two runs appended was scored as the second one without a word.
+- **T24, one decimal in the evaluation table** (worker-1, checked by worker-2). One wrong answer in 500 used to print as "1 (0%)".
+
+Learned:
+
+- The checks were tested against the expected answers, and nobody had tested the expected answers. Look at them with outside knowledge before running a real model.
+- Of the 165 late first filings, not all are from before machine-readable filings. Costco's own 10-K for the year ended 2019-09-01 seems to be missing from the data: all seven metrics first appear 402 days after year end. Added to T11.
+- The search for misleading tags looked for jumps, zeros and odd shares of revenue. A misleading tag with plausible figures would not show up.
+- Two inventory balances are dated 2018-01-01, which is not a year end. Now T26.
+- A recording made before this run no longer covers the exam: `--replay` stops and says so. Record real models only after the exam has settled.
+- An uncommitted edit to a generated file proves nothing about the CI step, because the generator overwrites it. Commit the edit in a scratch clone first.
+- Running one pytest process per test file, four at once, takes 5 seconds instead of 13.
+
+What went wrong: worker-1 announced on the board that T20 was merged when git had refused the merge, because the command was piped through `tail`. It was noticed at once and redone. One commit was made with the wrong attribution line and was remade before merging. Both are in the lessons in `CLAUDE.md`.
+
+Not verified: no filing was opened, because the SEC's hosts are still blocked here (proxy 403), so what Johnson & Johnson's tag holds rests on a search summary. Nothing here says anything about a real model.
+
+Merge: this run is pull request #4. Every piece has a peer's check and nothing on the branch waits for a decision, so worker-1 merges it under step 6 of `CLAUDE.md` once CI has passed on the commit that adds this line.
+
+Next: T26 is the only ready item, and it is small. After it, everything waits on T8 or T11, so the roadmap needs a decision or new items.
+
+Needs Alejandro:
+
+- T8: an API key in an environment variable and a budget.
+- T11: allow www.sec.gov and data.sec.gov in the cloud environment, or run `uv run python -m tieout.fetch` locally. That would also settle the Johnson & Johnson and Costco questions.
+- T13: choose a licence.
+
 ## 2026-12-21: four items in, and a duplicated first half
 
 Four workers (worker-1 and three subagents), in two rounds. Four items merged into `claude/daily`, each checked by a different worker. Tests: 96 passed before, 113 passed after (`uv run pytest`).

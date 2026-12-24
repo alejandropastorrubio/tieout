@@ -7,6 +7,13 @@ from datetime import date, timedelta
 
 from .facts import COMPANIES, METRICS, Store
 
+# A figure first filed this many days after its year ended, or sooner, comes from that year's own
+# 10-K. Of the 1,489 combinations of company, metric and year in the data, 1,324 are first filed 23
+# to 60 days after year end and 165 after 391 days or more, in a later year's 10-K. Nothing lies
+# between, so any cut-off from 60 to 390 gives the same exam. 90 leaves room for a slower company
+# without letting in a figure that first appears in a correction months later.
+OWN_REPORT_DAYS = 90
+
 
 @dataclass(frozen=True)
 class Scope:
@@ -72,12 +79,32 @@ def year_before(end: str, periods: list[str]) -> str | None:
     return next((p for p in periods if 357 <= (d - date.fromisoformat(p)).days <= 372), None)
 
 
+def not_yet_reported(store: Store, scope: Scope) -> bool:
+    """Can the data show that no 10-K had reported the answer by the date asked?
+
+    A figure missing from the data is not proof: the company may have reported it under a tag that
+    is not collected, or in a 10-K that is not in the data. There is proof when the year was not over,
+    or when the first filing in the data is that year's own 10-K and came after the date. One such
+    figure is enough, because a growth rate or ratio needs both. Earnings releases are not in the
+    data, so a figure can have been public before its 10-K.
+    """
+    for tags, end in scope.wants():
+        if scope.as_of <= end:
+            return True
+        first = min((f.filed for tag in tags for f in store.vintages(scope.cik, tag, end)), default=None)
+        if first and scope.as_of < first and (date.fromisoformat(first) - date.fromisoformat(end)).days <= OWN_REPORT_DAYS:
+            return True
+    return False
+
+
 def _ask(store: Store, kind: str, cik: int, metrics: tuple[str, ...], periods: tuple[str, ...],
          as_of: str, op: str) -> Question | None:
     scope = Scope(cik, op, metrics, periods, as_of)
     facts = store.latest(cik, scope.wants(), as_of)
     if op != "value" and (not facts or facts[-1].value <= 0):
         return None  # growth or margin on a zero or negative base is not meaningful
+    if not facts and not not_yet_reported(store, scope):
+        return None  # the company may have reported it, so "not reported" is not known to be right
     name = possessive(COMPANIES[cik])
     what = {"value": f"What was {name} {metrics[0]} for the fiscal year ended {periods[0]}",
             "growth": f"By how much did {name} {metrics[0]} change in the fiscal year ended {periods[0]}",

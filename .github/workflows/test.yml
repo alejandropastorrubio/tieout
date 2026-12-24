@@ -19,10 +19,19 @@ jobs:
         run: uv sync --locked
       - name: Tests
         run: uv run pytest
-      - name: Results file is up to date
+      - name: Generated files are up to date
         run: |
           uv run python -m tieout.run > /dev/null
-          git diff --exit-code results/results.md || {
-            echo "results/results.md is stale: run uv run python -m tieout.run and commit it"
+          uv run python -m tieout.evaluate > /dev/null
+          uv run python -m tieout.export > /dev/null
+          # git status, not git diff, so that a generated file nobody committed also fails.
+          stale=$(git status --porcelain -- results web)
+          if [ -n "$stale" ]; then
+            echo "$stale"
+            git diff -- results web/data.json | head -n 100
+            echo "Generated files are stale. Run these and commit results/ and web/:"
+            echo "  uv run python -m tieout.run"
+            echo "  uv run python -m tieout.evaluate"
+            echo "  uv run python -m tieout.export"
             exit 1
-          }
+          fi

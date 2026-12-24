@@ -38,6 +38,11 @@ METRICS: dict[str, tuple[tuple[str, ...], bool]] = {
 }
 TAG_TO_METRIC = {tag: m for m, (tags, _) in METRICS.items() for tag in tags}
 
+# (company, tag) pairs where the tag does not seem to hold the metric its name suggests, so its
+# figures are not loaded. Johnson & Johnson's are 0% to 2.1% of revenue, and a web search summary
+# lists the same amounts as charges for acquired in-process research. The filing was not opened.
+MISLEADING_TAGS = {(200406, "ResearchAndDevelopmentExpense")}
+
 
 @dataclass(frozen=True)
 class Fact:
@@ -69,7 +74,8 @@ class Store:
 
     @classmethod
     def load(cls, path: Path = DATA) -> "Store":
-        return cls([Fact(**row) for row in json.loads(path.read_text())])
+        facts = [Fact(**row) for row in json.loads(path.read_text())]
+        return cls([f for f in facts if (f.cik, f.tag) not in MISLEADING_TAGS])
 
     def latest(self, cik: int, wants: list[tuple[tuple[str, ...], str]], as_of: str) -> list[Fact] | None:
         """The newest filing up to `as_of` that reports every wanted figure.

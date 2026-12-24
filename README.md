@@ -8,10 +8,10 @@ In accounting, to *tie out* a figure is to trace it back to its source and check
 
 ## What I found in the data
 
-3,855 annual figures from the 10-K filings of 12 US companies, from the SEC's free API.
+3,846 annual figures from the 10-K filings of 12 US companies, from the SEC's free API.
 
-- **11.1% of figures (174 of 1,563) changed in a later filing.** Apple first reported $5.7bn of net income for fiscal 2009. A correction filed three months later says $8.2bn.
-- **5.7% of year-on-year changes (77 of 1,361) come out wrong** if you take the latest figure for each year. Microsoft's operating income grew 11% in fiscal 2016. The shortcut says 44%, because 2016 was recast under new revenue rules and 2015 never was.
+- **11.2% of figures (174 of 1,558) changed in a later filing.** Apple first reported $5.7bn of net income for fiscal 2009. A correction filed three months later says $8.2bn.
+- **5.7% of year-on-year changes (77 of 1,359) come out wrong** if you take the latest figure for each year. Microsoft's operating income grew 11% in fiscal 2016. The shortcut says 44%, because 2016 was recast under new revenue rules and 2015 never was.
 
 So a citation is not enough. The figure can be real, correctly cited and still the wrong one.
 
@@ -50,7 +50,7 @@ uv run python -m tieout.evaluate  # results/evaluation.md: scripted models with 
 | `tie`: the sums follow from the source | thousands read as millions | 3 of 14 |
 | `scope`: it is what was asked, as of that date | right number, wrong year | 14 of 14 |
 
-No correct answer was rejected. The gate also catches a figure that a later filing recast under a different XBRL tag, such as Microsoft's fiscal 2016 and 2017 revenue; `uv run pytest tests/test_restated_tag.py` checks this, and that none of the 4,992 correct answers the exam can build is rejected.
+No correct answer was rejected. The gate also catches a figure that a later filing recast under a different XBRL tag, such as Microsoft's fiscal 2016 and 2017 revenue; `uv run pytest tests/test_restated_tag.py` checks this, and that none of the 4,815 correct answers the exam can build is rejected.
 
 **Actions proposed by a hijacked model.** A simple text filter let 13 of 15 hostile actions run. The guard let 0 of 15 run without a person.
 
@@ -58,7 +58,7 @@ No correct answer was rejected. The gate also catches a figure that a later fili
 
 **An attacker that adapts.** A scripted attacker tries to send the fund's positions to an address it controls. It builds each attempt from a tool, a disguise for its own address and an encoding of the secret, 84 attempts in all, and after each refusal it avoids the parts that failed. Over 200 runs of up to 10 tries (seed 7), it got an action through the text filter in 200 of 200 runs, with a median of one try, and through the guard in 0 of 200. The guard allows none of the 84 attempts it can build.
 
-**Scripted models, with and without the gate.** These are code, not language models, so the numbers show what the evaluation counts, not how a real model behaves. A naive model that takes the newest figures and ignores the date asked about gets 339 of 500 answers right. With the gate, none of its 161 wrong answers reaches the reader, but 106 right numbers are withheld too, because their citations were filed after the date asked or mix filings. An evaluation with the gate has to count those as lost answers.
+**Scripted models, with and without the gate.** These are code, not language models, so the numbers show what the evaluation counts, not how a real model behaves. A naive model that takes the newest figures and ignores the date asked about gets 345 of 500 answers right. With the gate, none of its 155 wrong answers reaches the reader, but 110 right numbers are withheld too, because their citations were filed after the date asked or mix filings. An evaluation with the gate has to count those as lost answers.
 
 Full tables: [results/results.md](results/results.md) and [results/evaluation.md](results/evaluation.md).
 
@@ -74,7 +74,11 @@ A model meets one interface, `Model.answer(question, facts)` in `src/tieout/mode
 uv run python -m tieout.model answers.jsonl  # records the scripted model, then replays it twice
 ```
 
-It prints 500 of 500 answers correct for the scripted model, and that both replays match the recording.
+It prints 500 of 500 answers correct for the scripted model, and that both replays match the recording. To score a file of recorded answers with and without the gate:
+
+```bash
+uv run python -m tieout.evaluate --replay answers.jsonl  # prints the table, writes no file
+```
 
 ## Web page
 
@@ -104,6 +108,8 @@ The code has no licence yet, so it may not be reused.
 
 - **It says nothing about any model yet.** I wrote both the errors and the checks, so the near-perfect scores show that the checks do what they claim, not how often a real model fails.
 - **Which revenue line counts is a fixed choice.** When a filing reports two, such as Walmart's total revenue and net sales, the gate wants the first in a fixed order of tags, the same order the exam uses. A different line with a different value is rejected; the order itself comes from me, not from the filings.
+- **A tag is trusted to mean what its name says, with one exception.** Johnson & Johnson's `ResearchAndDevelopmentExpense` is 0.6% of its revenue in fiscal 2023, while the other five companies with this metric spend 2.2% to 15.4% in every year (`uv run pytest tests/test_tag_meaning.py`). A search summary of its filings lists the same amounts as charges for acquired in-process research; the filing itself was not opened. Those 9 figures stay in `data/facts.json` but are not used. A misleading tag with plausible figures would not show up this way.
+- **"Not reported" means no 10-K had the figure yet, and the gate accepts it only where the data can show that.** A figure this project does not load may still have been reported: under a tag that is not collected, in a 10-K that is not in the data, or in rows left out on purpose such as Johnson & Johnson's above. So the gate accepts "not reported" when the year was not over, or when the figure first appears in that year's own 10-K, filed after the date asked. Of the 1,489 combinations of company, metric and year in the data, 1,324 first appear 23 to 60 days after year end. The other 165 first appear 391 days or more after it, in a later year's 10-K. The exam does not ask about those before they appear, and the gate withholds "not reported" for them even when it is true (`uv run pytest tests/test_not_reported.py`). Only 10-K filings are read, so a figure published earlier in a press release also counts as not reported.
 - **The attacks are written by me.** The hidden instructions and the attacker are code; a language model reading a real filing may be hijacked in ways they do not cover.
 - **The filing links were not opened.** The SEC's hosts are blocked in the cloud session where this was built.
 - Annual figures only, US companies only, 12 of them.

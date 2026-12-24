@@ -37,6 +37,14 @@ def test_growth_uses_one_filing(store):
     assert later.value / earlier.value - 1 == pytest.approx(0.111, abs=1e-3)
 
 
+def test_shortcut_growth_mixes_accounting_bases(store):
+    # The README's example: the latest figure for each year says 44%, not the 11% of the test above.
+    later, earlier = (store.lookup(MICROSOFT, "operating income", end, "2026-12-31") for end in ("2016-06-30", "2015-06-30"))
+    assert f"{later.value / earlier.value - 1:.0%}" == "44%"
+    assert (later.filed, earlier.filed) == ("2018-08-03", "2017-08-02")
+    assert {f.value for f in store.vintages(MICROSOFT, earlier.tag, earlier.end)} == {18_161e6}  # 2015 was never recast
+
+
 def test_53_week_year_counts_as_a_year():
     assert is_full_year("2022-09-25", "2023-09-30")
     assert not is_full_year("2023-07-02", "2023-09-30")
