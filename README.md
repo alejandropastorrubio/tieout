@@ -74,7 +74,11 @@ A model meets one interface, `Model.answer(question, facts)` in `src/tieout/mode
 uv run python -m tieout.model answers.jsonl  # records the scripted model, then replays it twice
 ```
 
-It prints 500 of 500 answers correct for the scripted model, and that both replays match the recording.
+It prints 500 of 500 answers correct for the scripted model, and that both replays match the recording. To score a file of recorded answers with and without the gate:
+
+```bash
+uv run python -m tieout.evaluate --replay answers.jsonl  # prints the table, writes no file
+```
 
 ## Web page
 
