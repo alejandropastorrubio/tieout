@@ -30,6 +30,8 @@ def check(store: Store, scope: Scope, answer: Answer, level: str = "scope") -> l
         return []
     if len(facts) != (1 if answer.op == "value" else 2):
         return ["wrong number of facts for this calculation"]
+    if answer.op != "value" and facts[-1].value == 0:
+        return ["divides by a figure of zero"]
     if not close(answer.op, answer.value, compute(answer.op, [f.value for f in facts])):
         return ["stated value does not follow from the cited facts"]
     if depth == 2:
