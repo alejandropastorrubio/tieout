@@ -31,6 +31,18 @@ Each item says what it needs first, which files it changes and when it is done. 
 - [x] **T15. Attacker in the results.** Add the attacker's table to `results/results.md`, and make `attack()` stop cleanly instead of raising `ValueError` when `tries` is more than the 84 attempts it can build.
   Needs: nothing. Files: `src/tieout/attacker.py`, `src/tieout/run.py`, `tests/test_attacker.py`, `results/results.md`.
   Done when: `uv run python -m tieout.run` writes the attacker table, and `attack(tries=100)` returns a result.
+- [x] **T21. Zero denominator.** The gate crashed with `ZeroDivisionError` when an answer divided by a cited figure of zero.
+  Needs: nothing. Files: `src/tieout/gate.py`, `tests/test_gate_zero.py`.
+  Done when: every such answer is rejected with a reason, and a zero that is not a denominator still counts.
+- [x] **T23. A tag that means something else.** Johnson & Johnson's `ResearchAndDevelopmentExpense` figures are too small to be its research and development expense, and the exam took them as right answers.
+  Needs: nothing. Files: `src/tieout/facts.py`, `tests/test_tag_meaning.py`, regenerated results and page data.
+  Done when: the figures are not used, a test shows why, and the README says so.
+- [x] **T25. "Not reported" only when the data can show it.** Some "too early" questions expected "not reported" for a figure the company had already published, because the first filing we hold is a later year's 10-K.
+  Needs: T23. Files: `src/tieout/exam.py`, `src/tieout/gate.py`, `tests/test_not_reported.py`, regenerated results and page data.
+  Done when: the exam asks no such question, the gate says it cannot check such an answer, and no correct answer is rejected over the full exam.
+- [ ] **T26. Balances that are not at a year end.** Two inventory figures, of Caterpillar and Pfizer, are dated 2018-01-01, one day after year end. After T25 the full exam still asks 2 questions about that "fiscal year"; none is in the sampled 500.
+  Needs: T25. Files: `src/tieout/facts.py`, a new test file, regenerated results and page data if they change.
+  Done when: no period in the store is less than 357 days after another period of the same company and metric, and a test holds it.
 
 ## Models
 
@@ -57,17 +69,24 @@ Each item says what it needs first, which files it changes and when it is done. 
 - [x] **T17. README catches up.** Describe the model interface, the evaluation of scripted models, the hidden instructions, the attacker and the page, each with the command that reproduces its numbers.
   Needs: T15. Files: `README.md`.
   Done when: every number in the README comes from a command it names, and the "Next" list matches the roadmap.
-- [ ] **T18. Pin the README's shortcut example.** The README says Microsoft's operating income grows 44% in fiscal 2016 if you take the latest figure for each year; no test holds that number (it recomputes as 26,078m / 18,161m - 1 = 43.6%).
+- [x] **T18. Pin the README's shortcut example.** The README says Microsoft's operating income grows 44% in fiscal 2016 if you take the latest figure for each year; no test holds that number (it recomputes as 26,078m / 18,161m - 1 = 43.6%).
   Needs: nothing. Files: `tests/test_tieout.py`.
   Done when: a test computes the shortcut growth from the store and checks it rounds to 44%, next to the existing 11.1% test.
-- [ ] **T19. CI covers every generated file.** The workflow regenerates only `results/results.md`; `results/evaluation.md` and `web/data.json` are checked only by tests.
+- [x] **T19. CI covers every generated file.** The workflow regenerates only `results/results.md`; `results/evaluation.md` and `web/data.json` are checked only by tests.
   Needs: nothing. Files: `.github/workflows/test.yml`.
   Done when: the workflow also runs `tieout.evaluate` and `tieout.export` and fails on any diff in `results/` or `web/`, and a one-number edit to either file makes those commands fail locally.
-- [ ] **T20. Replay from the command line.** `tieout.evaluate` scores only the scripted models; recorded answers can be scored only from code, which T8 will need.
+- [x] **T20. Replay from the command line.** `tieout.evaluate` scores only the scripted models; recorded answers can be scored only from code, which T8 will need.
   Needs: nothing. Files: `src/tieout/evaluate.py`, `tests/test_evaluate.py`.
   Done when: `uv run python -m tieout.evaluate --replay <file>` prints the table for a file of recorded answers, labelled with the file name and not written to `results/`, and a test runs it on answers recorded from the scripted model.
+- [x] **T22. Check a recording when it is loaded.** A question recorded twice, a value that is not a number or citations that are not a list of strings gave a wrong score or a crash.
+  Needs: T20. Files: `src/tieout/model.py`, `src/tieout/evaluate.py`, `tests/test_model.py`, `tests/test_evaluate.py`.
+  Done when: each stops with a message that names the line.
+- [x] **T24. One decimal in the evaluation table.** One wrong answer in 500 printed as "1 (0%)".
+  Needs: T20. Files: `src/tieout/evaluate.py`, `tests/test_evaluate.py`, `results/evaluation.md`.
+  Done when: it prints as "1 (0.2%)".
 - [ ] **T11. More data.** More companies and quarterly figures, if the results still hold.
   Needs: T5 and T7 (both done). Needs Alejandro: www.sec.gov and data.sec.gov are blocked by the cloud environment's network settings (proxy 403), so the data cannot be rebuilt in a scheduled run. Allow those hosts, or run `uv run python -m tieout.fetch` locally. Files: `src/tieout/fetch.py`, `src/tieout/facts.py`, `data/facts.json`.
+  Look for the tag that holds Johnson & Johnson's total research and development expense (see T23), and run `tests/test_tag_meaning.py` on every new company.
   Done when: the results are regenerated and any change in them is explained in the journal.
 - [ ] **T12. Write-up.** The problem, the method, the results and the limits.
   Needs: T3, T5 and T8. Files: `docs/write-up.md`.
