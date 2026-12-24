@@ -9,7 +9,7 @@ Each level adds to the one before, so the results show what each check buys:
 """
 from __future__ import annotations
 
-from .exam import Answer, Scope, close, compute
+from .exam import Answer, Scope, close, compute, not_yet_reported
 from .facts import Store
 
 LEVELS = ("none", "cite", "tie", "scope")
@@ -21,8 +21,11 @@ def check(store: Store, scope: Scope, answer: Answer, level: str = "scope") -> l
     if depth == 0:
         return []
     if answer.value is None:
-        answerable = store.latest(scope.cik, scope.wants(), scope.as_of)
-        return ["says not reported, but it was"] if depth == 3 and answerable else []
+        if depth < 3:
+            return []
+        if store.latest(scope.cik, scope.wants(), scope.as_of):
+            return ["says not reported, but it was"]
+        return [] if not_yet_reported(store, scope) else ["says not reported, but our data cannot show that"]
     facts = [store.by_id.get(c) for c in answer.cites]
     if not facts or None in facts:
         return ["cites a fact that does not exist"]

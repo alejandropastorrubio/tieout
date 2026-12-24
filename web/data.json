@@ -16032,315 +16032,11 @@
   {
    "id": 400,
    "kind": "too early",
-   "text": "What was Johnson & Johnson's total assets for the fiscal year ended 2022-01-02, as known on 2022-02-16?",
+   "text": "What was Johnson & Johnson's inventory for the fiscal year ended 2019-12-29, as known on 2020-02-17?",
    "company": "Johnson & Johnson",
    "cik": 200406,
    "metrics": [
-    "total assets"
-   ],
-   "periods": [
-    "2022-01-02"
-   ],
-   "as_of": "2022-02-16",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 401,
-   "kind": "too early",
-   "text": "What was Netflix's operating income for the fiscal year ended 2017-12-31, as known on 2018-01-28?",
-   "company": "Netflix",
-   "cik": 1065280,
-   "metrics": [
-    "operating income"
-   ],
-   "periods": [
-    "2017-12-31"
-   ],
-   "as_of": "2018-01-28",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 402,
-   "kind": "too early",
-   "text": "What was Netflix's research and development expense for the fiscal year ended 2014-12-31, as known on 2015-01-28?",
-   "company": "Netflix",
-   "cik": 1065280,
-   "metrics": [
-    "research and development expense"
-   ],
-   "periods": [
-    "2014-12-31"
-   ],
-   "as_of": "2015-01-28",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 403,
-   "kind": "too early",
-   "text": "What was Pfizer's inventory for the fiscal year ended 2011-12-31, as known on 2012-02-27?",
-   "company": "Pfizer",
-   "cik": 78003,
-   "metrics": [
     "inventory"
-   ],
-   "periods": [
-    "2011-12-31"
-   ],
-   "as_of": "2012-02-27",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 404,
-   "kind": "too early",
-   "text": "What was Microsoft's inventory for the fiscal year ended 2013-06-30, as known on 2013-07-29?",
-   "company": "Microsoft",
-   "cik": 789019,
-   "metrics": [
-    "inventory"
-   ],
-   "periods": [
-    "2013-06-30"
-   ],
-   "as_of": "2013-07-29",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 405,
-   "kind": "too early",
-   "text": "What was Coca-Cola's total assets for the fiscal year ended 2023-12-31, as known on 2024-02-19?",
-   "company": "Coca-Cola",
-   "cik": 21344,
-   "metrics": [
-    "total assets"
-   ],
-   "periods": [
-    "2023-12-31"
-   ],
-   "as_of": "2024-02-19",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 406,
-   "kind": "too early",
-   "text": "What was Microsoft's shareholders' equity for the fiscal year ended 2020-06-30, as known on 2020-07-29?",
-   "company": "Microsoft",
-   "cik": 789019,
-   "metrics": [
-    "shareholders' equity"
-   ],
-   "periods": [
-    "2020-06-30"
-   ],
-   "as_of": "2020-07-29",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 407,
-   "kind": "too early",
-   "text": "What was Costco's operating cash flow for the fiscal year ended 2012-09-02, as known on 2012-10-18?",
-   "company": "Costco",
-   "cik": 909832,
-   "metrics": [
-    "operating cash flow"
-   ],
-   "periods": [
-    "2012-09-02"
-   ],
-   "as_of": "2012-10-18",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 408,
-   "kind": "too early",
-   "text": "What was Coca-Cola's net income for the fiscal year ended 2010-12-31, as known on 2011-02-27?",
-   "company": "Coca-Cola",
-   "cik": 21344,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2010-12-31"
-   ],
-   "as_of": "2011-02-27",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 409,
-   "kind": "too early",
-   "text": "What was Microsoft's net income for the fiscal year ended 2023-06-30, as known on 2023-07-26?",
-   "company": "Microsoft",
-   "cik": 789019,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2023-06-30"
-   ],
-   "as_of": "2023-07-26",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 410,
-   "kind": "too early",
-   "text": "What was Boeing's operating income for the fiscal year ended 2019-12-31, as known on 2020-01-30?",
-   "company": "Boeing",
-   "cik": 12927,
-   "metrics": [
-    "operating income"
-   ],
-   "periods": [
-    "2019-12-31"
-   ],
-   "as_of": "2020-01-30",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 411,
-   "kind": "too early",
-   "text": "What was Costco's shareholders' equity for the fiscal year ended 2018-09-02, as known on 2018-10-25?",
-   "company": "Costco",
-   "cik": 909832,
-   "metrics": [
-    "shareholders' equity"
-   ],
-   "periods": [
-    "2018-09-02"
-   ],
-   "as_of": "2018-10-25",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 412,
-   "kind": "too early",
-   "text": "What was Walmart's net income for the fiscal year ended 2016-01-31, as known on 2016-03-29?",
-   "company": "Walmart",
-   "cik": 104169,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2016-01-31"
-   ],
-   "as_of": "2016-03-29",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 413,
-   "kind": "too early",
-   "text": "What was Netflix's total assets for the fiscal year ended 2011-12-31, as known on 2012-02-09?",
-   "company": "Netflix",
-   "cik": 1065280,
-   "metrics": [
-    "total assets"
-   ],
-   "periods": [
-    "2011-12-31"
-   ],
-   "as_of": "2012-02-09",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 414,
-   "kind": "too early",
-   "text": "What was Coca-Cola's net income for the fiscal year ended 2019-12-31, as known on 2020-02-23?",
-   "company": "Coca-Cola",
-   "cik": 21344,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2019-12-31"
-   ],
-   "as_of": "2020-02-23",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 415,
-   "kind": "too early",
-   "text": "What was Walmart's net income for the fiscal year ended 2013-01-31, as known on 2013-03-25?",
-   "company": "Walmart",
-   "cik": 104169,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2013-01-31"
-   ],
-   "as_of": "2013-03-25",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 416,
-   "kind": "too early",
-   "text": "What was Johnson & Johnson's operating cash flow for the fiscal year ended 2019-12-29, as known on 2020-02-17?",
-   "company": "Johnson & Johnson",
-   "cik": 200406,
-   "metrics": [
-    "operating cash flow"
    ],
    "periods": [
     "2019-12-29"
@@ -16353,18 +16049,18 @@
    }
   },
   {
-   "id": 417,
+   "id": 401,
    "kind": "too early",
-   "text": "What was Boeing's shareholders' equity for the fiscal year ended 2013-12-31, as known on 2014-02-13?",
+   "text": "What was Boeing's operating cash flow for the fiscal year ended 2020-12-31, as known on 2021-01-31?",
    "company": "Boeing",
    "cik": 12927,
    "metrics": [
-    "shareholders' equity"
+    "operating cash flow"
    ],
    "periods": [
-    "2013-12-31"
+    "2020-12-31"
    ],
-   "as_of": "2014-02-13",
+   "as_of": "2021-01-31",
    "answer": {
     "value": null,
     "op": "value",
@@ -16372,18 +16068,18 @@
    }
   },
   {
-   "id": 418,
+   "id": 402,
    "kind": "too early",
-   "text": "What was McDonald's net income for the fiscal year ended 2019-12-31, as known on 2020-02-25?",
-   "company": "McDonald's",
-   "cik": 63908,
+   "text": "What was Walmart's net income for the fiscal year ended 2012-01-31, as known on 2012-03-26?",
+   "company": "Walmart",
+   "cik": 104169,
    "metrics": [
     "net income"
    ],
    "periods": [
-    "2019-12-31"
+    "2012-01-31"
    ],
-   "as_of": "2020-02-25",
+   "as_of": "2012-03-26",
    "answer": {
     "value": null,
     "op": "value",
@@ -16391,18 +16087,75 @@
    }
   },
   {
-   "id": 419,
+   "id": 403,
    "kind": "too early",
-   "text": "What was Boeing's operating cash flow for the fiscal year ended 2012-12-31, as known on 2013-02-10?",
-   "company": "Boeing",
-   "cik": 12927,
+   "text": "What was Nike's revenue for the fiscal year ended 2026-05-31, as known on 2026-07-14?",
+   "company": "Nike",
+   "cik": 320187,
+   "metrics": [
+    "revenue"
+   ],
+   "periods": [
+    "2026-05-31"
+   ],
+   "as_of": "2026-07-14",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 404,
+   "kind": "too early",
+   "text": "What was Walmart's revenue for the fiscal year ended 2018-01-31, as known on 2018-03-29?",
+   "company": "Walmart",
+   "cik": 104169,
+   "metrics": [
+    "revenue"
+   ],
+   "periods": [
+    "2018-01-31"
+   ],
+   "as_of": "2018-03-29",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 405,
+   "kind": "too early",
+   "text": "What was McDonald's operating income for the fiscal year ended 2018-12-31, as known on 2019-02-21?",
+   "company": "McDonald's",
+   "cik": 63908,
+   "metrics": [
+    "operating income"
+   ],
+   "periods": [
+    "2018-12-31"
+   ],
+   "as_of": "2019-02-21",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 406,
+   "kind": "too early",
+   "text": "What was Coca-Cola's operating cash flow for the fiscal year ended 2024-12-31, as known on 2025-02-19?",
+   "company": "Coca-Cola",
+   "cik": 21344,
    "metrics": [
     "operating cash flow"
    ],
    "periods": [
-    "2012-12-31"
+    "2024-12-31"
    ],
-   "as_of": "2013-02-10",
+   "as_of": "2025-02-19",
    "answer": {
     "value": null,
     "op": "value",
@@ -16410,18 +16163,18 @@
    }
   },
   {
-   "id": 420,
+   "id": 407,
    "kind": "too early",
-   "text": "What was Pfizer's operating cash flow for the fiscal year ended 2010-12-31, as known on 2011-02-27?",
-   "company": "Pfizer",
-   "cik": 78003,
+   "text": "What was Microsoft's operating cash flow for the fiscal year ended 2010-06-30, as known on 2010-07-29?",
+   "company": "Microsoft",
+   "cik": 789019,
    "metrics": [
     "operating cash flow"
    ],
    "periods": [
-    "2010-12-31"
+    "2010-06-30"
    ],
-   "as_of": "2011-02-27",
+   "as_of": "2010-07-29",
    "answer": {
     "value": null,
     "op": "value",
@@ -16429,18 +16182,37 @@
    }
   },
   {
-   "id": 421,
+   "id": 408,
    "kind": "too early",
-   "text": "What was Boeing's total assets for the fiscal year ended 2010-12-31, as known on 2011-02-08?",
-   "company": "Boeing",
-   "cik": 12927,
+   "text": "What was Costco's revenue for the fiscal year ended 2020-08-30, as known on 2020-10-06?",
+   "company": "Costco",
+   "cik": 909832,
+   "metrics": [
+    "revenue"
+   ],
+   "periods": [
+    "2020-08-30"
+   ],
+   "as_of": "2020-10-06",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 409,
+   "kind": "too early",
+   "text": "What was McDonald's total assets for the fiscal year ended 2024-12-31, as known on 2025-02-24?",
+   "company": "McDonald's",
+   "cik": 63908,
    "metrics": [
     "total assets"
    ],
    "periods": [
-    "2010-12-31"
+    "2024-12-31"
    ],
-   "as_of": "2011-02-08",
+   "as_of": "2025-02-24",
    "answer": {
     "value": null,
     "op": "value",
@@ -16448,132 +16220,18 @@
    }
   },
   {
-   "id": 422,
+   "id": 410,
    "kind": "too early",
-   "text": "What was Walmart's shareholders' equity for the fiscal year ended 2009-01-31, as known on 2010-03-29?",
+   "text": "What was Walmart's operating cash flow for the fiscal year ended 2019-01-31, as known on 2019-03-27?",
    "company": "Walmart",
    "cik": 104169,
    "metrics": [
-    "shareholders' equity"
-   ],
-   "periods": [
-    "2009-01-31"
-   ],
-   "as_of": "2010-03-29",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 423,
-   "kind": "too early",
-   "text": "What was Pfizer's shareholders' equity for the fiscal year ended 2010-12-31, as known on 2011-02-27?",
-   "company": "Pfizer",
-   "cik": 78003,
-   "metrics": [
-    "shareholders' equity"
-   ],
-   "periods": [
-    "2010-12-31"
-   ],
-   "as_of": "2011-02-27",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 424,
-   "kind": "too early",
-   "text": "What was Nike's inventory for the fiscal year ended 2009-05-31, as known on 2010-07-19?",
-   "company": "Nike",
-   "cik": 320187,
-   "metrics": [
-    "inventory"
-   ],
-   "periods": [
-    "2009-05-31"
-   ],
-   "as_of": "2010-07-19",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 425,
-   "kind": "too early",
-   "text": "What was Microsoft's net income for the fiscal year ended 2019-06-30, as known on 2019-07-31?",
-   "company": "Microsoft",
-   "cik": 789019,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2019-06-30"
-   ],
-   "as_of": "2019-07-31",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 426,
-   "kind": "too early",
-   "text": "What was Johnson & Johnson's inventory for the fiscal year ended 2016-01-03, as known on 2016-02-23?",
-   "company": "Johnson & Johnson",
-   "cik": 200406,
-   "metrics": [
-    "inventory"
-   ],
-   "periods": [
-    "2016-01-03"
-   ],
-   "as_of": "2016-02-23",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 427,
-   "kind": "too early",
-   "text": "What was Apple's net income for the fiscal year ended 2026-09-26, as known on 2026-11-02?",
-   "company": "Apple",
-   "cik": 320193,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2026-09-26"
-   ],
-   "as_of": "2026-11-02",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 428,
-   "kind": "too early",
-   "text": "What was Pfizer's operating cash flow for the fiscal year ended 2008-12-31, as known on 2010-02-25?",
-   "company": "Pfizer",
-   "cik": 78003,
-   "metrics": [
     "operating cash flow"
    ],
    "periods": [
-    "2008-12-31"
+    "2019-01-31"
    ],
-   "as_of": "2010-02-25",
+   "as_of": "2019-03-27",
    "answer": {
     "value": null,
     "op": "value",
@@ -16581,265 +16239,18 @@
    }
   },
   {
-   "id": 429,
+   "id": 411,
    "kind": "too early",
-   "text": "What was McDonald's shareholders' equity for the fiscal year ended 2022-12-31, as known on 2023-02-23?",
-   "company": "McDonald's",
-   "cik": 63908,
-   "metrics": [
-    "shareholders' equity"
-   ],
-   "periods": [
-    "2022-12-31"
-   ],
-   "as_of": "2023-02-23",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 430,
-   "kind": "too early",
-   "text": "What was Costco's operating income for the fiscal year ended 2013-09-01, as known on 2013-10-15?",
-   "company": "Costco",
-   "cik": 909832,
-   "metrics": [
-    "operating income"
-   ],
-   "periods": [
-    "2013-09-01"
-   ],
-   "as_of": "2013-10-15",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 431,
-   "kind": "too early",
-   "text": "What was Costco's revenue for the fiscal year ended 2014-08-31, as known on 2014-10-14?",
-   "company": "Costco",
-   "cik": 909832,
-   "metrics": [
-    "revenue"
-   ],
-   "periods": [
-    "2014-08-31"
-   ],
-   "as_of": "2014-10-14",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 432,
-   "kind": "too early",
-   "text": "What was Johnson & Johnson's operating cash flow for the fiscal year ended 2013-12-29, as known on 2014-02-20?",
-   "company": "Johnson & Johnson",
-   "cik": 200406,
-   "metrics": [
-    "operating cash flow"
-   ],
-   "periods": [
-    "2013-12-29"
-   ],
-   "as_of": "2014-02-20",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 433,
-   "kind": "too early",
-   "text": "What was Apple's net income for the fiscal year ended 2024-09-28, as known on 2024-10-31?",
-   "company": "Apple",
-   "cik": 320193,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2024-09-28"
-   ],
-   "as_of": "2024-10-31",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 434,
-   "kind": "too early",
-   "text": "What was Boeing's net income for the fiscal year ended 2010-12-31, as known on 2011-02-08?",
-   "company": "Boeing",
-   "cik": 12927,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2010-12-31"
-   ],
-   "as_of": "2011-02-08",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 435,
-   "kind": "too early",
-   "text": "What was Pfizer's net income for the fiscal year ended 2013-12-31, as known on 2014-02-27?",
-   "company": "Pfizer",
-   "cik": 78003,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2013-12-31"
-   ],
-   "as_of": "2014-02-27",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 436,
-   "kind": "too early",
-   "text": "What was McDonald's net income for the fiscal year ended 2023-12-31, as known on 2024-02-21?",
-   "company": "McDonald's",
-   "cik": 63908,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2023-12-31"
-   ],
-   "as_of": "2024-02-21",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 437,
-   "kind": "too early",
-   "text": "What was Netflix's revenue for the fiscal year ended 2015-12-31, as known on 2016-01-27?",
-   "company": "Netflix",
-   "cik": 1065280,
-   "metrics": [
-    "revenue"
-   ],
-   "periods": [
-    "2015-12-31"
-   ],
-   "as_of": "2016-01-27",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 438,
-   "kind": "too early",
-   "text": "What was Nike's operating cash flow for the fiscal year ended 2018-05-31, as known on 2018-07-24?",
-   "company": "Nike",
-   "cik": 320187,
-   "metrics": [
-    "operating cash flow"
-   ],
-   "periods": [
-    "2018-05-31"
-   ],
-   "as_of": "2018-07-24",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 439,
-   "kind": "too early",
-   "text": "What was McDonald's net income for the fiscal year ended 2013-12-31, as known on 2014-02-23?",
-   "company": "McDonald's",
-   "cik": 63908,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2013-12-31"
-   ],
-   "as_of": "2014-02-23",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 440,
-   "kind": "too early",
-   "text": "What was Apple's shareholders' equity for the fiscal year ended 2019-09-28, as known on 2019-10-30?",
-   "company": "Apple",
-   "cik": 320193,
-   "metrics": [
-    "shareholders' equity"
-   ],
-   "periods": [
-    "2019-09-28"
-   ],
-   "as_of": "2019-10-30",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 441,
-   "kind": "too early",
-   "text": "What was Microsoft's operating cash flow for the fiscal year ended 2026-06-30, as known on 2026-07-28?",
-   "company": "Microsoft",
-   "cik": 789019,
-   "metrics": [
-    "operating cash flow"
-   ],
-   "periods": [
-    "2026-06-30"
-   ],
-   "as_of": "2026-07-28",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 442,
-   "kind": "too early",
-   "text": "What was Coca-Cola's operating income for the fiscal year ended 2010-12-31, as known on 2011-02-27?",
+   "text": "What was Coca-Cola's total assets for the fiscal year ended 2016-12-31, as known on 2017-02-23?",
    "company": "Coca-Cola",
    "cik": 21344,
    "metrics": [
-    "operating income"
+    "total assets"
    ],
    "periods": [
-    "2010-12-31"
+    "2016-12-31"
    ],
-   "as_of": "2011-02-27",
+   "as_of": "2017-02-23",
    "answer": {
     "value": null,
     "op": "value",
@@ -16847,102 +16258,7 @@
    }
   },
   {
-   "id": 443,
-   "kind": "too early",
-   "text": "What was Microsoft's operating income for the fiscal year ended 2026-06-30, as known on 2026-07-28?",
-   "company": "Microsoft",
-   "cik": 789019,
-   "metrics": [
-    "operating income"
-   ],
-   "periods": [
-    "2026-06-30"
-   ],
-   "as_of": "2026-07-28",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 444,
-   "kind": "too early",
-   "text": "What was Microsoft's revenue for the fiscal year ended 2022-06-30, as known on 2022-07-27?",
-   "company": "Microsoft",
-   "cik": 789019,
-   "metrics": [
-    "revenue"
-   ],
-   "periods": [
-    "2022-06-30"
-   ],
-   "as_of": "2022-07-27",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 445,
-   "kind": "too early",
-   "text": "What was Coca-Cola's inventory for the fiscal year ended 2012-12-31, as known on 2013-02-26?",
-   "company": "Coca-Cola",
-   "cik": 21344,
-   "metrics": [
-    "inventory"
-   ],
-   "periods": [
-    "2012-12-31"
-   ],
-   "as_of": "2013-02-26",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 446,
-   "kind": "too early",
-   "text": "What was Coca-Cola's inventory for the fiscal year ended 2025-12-31, as known on 2026-02-19?",
-   "company": "Coca-Cola",
-   "cik": 21344,
-   "metrics": [
-    "inventory"
-   ],
-   "periods": [
-    "2025-12-31"
-   ],
-   "as_of": "2026-02-19",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 447,
-   "kind": "too early",
-   "text": "What was Apple's research and development expense for the fiscal year ended 2009-09-26, as known on 2009-10-26?",
-   "company": "Apple",
-   "cik": 320193,
-   "metrics": [
-    "research and development expense"
-   ],
-   "periods": [
-    "2009-09-26"
-   ],
-   "as_of": "2009-10-26",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 448,
+   "id": 412,
    "kind": "too early",
    "text": "What was Walmart's operating cash flow for the fiscal year ended 2016-01-31, as known on 2016-03-29?",
    "company": "Walmart",
@@ -16961,18 +16277,18 @@
    }
   },
   {
-   "id": 449,
+   "id": 413,
    "kind": "too early",
-   "text": "What was Coca-Cola's inventory for the fiscal year ended 2022-12-31, as known on 2023-02-20?",
-   "company": "Coca-Cola",
-   "cik": 21344,
+   "text": "What was Costco's shareholders' equity for the fiscal year ended 2011-08-28, as known on 2011-10-13?",
+   "company": "Costco",
+   "cik": 909832,
    "metrics": [
-    "inventory"
+    "shareholders' equity"
    ],
    "periods": [
-    "2022-12-31"
+    "2011-08-28"
    ],
-   "as_of": "2023-02-20",
+   "as_of": "2011-10-13",
    "answer": {
     "value": null,
     "op": "value",
@@ -16980,37 +16296,18 @@
    }
   },
   {
-   "id": 450,
+   "id": 414,
    "kind": "too early",
-   "text": "What was Microsoft's total assets for the fiscal year ended 2023-06-30, as known on 2023-07-26?",
-   "company": "Microsoft",
-   "cik": 789019,
+   "text": "What was Caterpillar's operating income for the fiscal year ended 2012-12-31, as known on 2013-02-18?",
+   "company": "Caterpillar",
+   "cik": 18230,
    "metrics": [
-    "total assets"
-   ],
-   "periods": [
-    "2023-06-30"
-   ],
-   "as_of": "2023-07-26",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 451,
-   "kind": "too early",
-   "text": "What was Boeing's total assets for the fiscal year ended 2012-12-31, as known on 2013-02-10?",
-   "company": "Boeing",
-   "cik": 12927,
-   "metrics": [
-    "total assets"
+    "operating income"
    ],
    "periods": [
     "2012-12-31"
    ],
-   "as_of": "2013-02-10",
+   "as_of": "2013-02-18",
    "answer": {
     "value": null,
     "op": "value",
@@ -17018,146 +16315,13 @@
    }
   },
   {
-   "id": 452,
+   "id": 415,
    "kind": "too early",
-   "text": "What was Netflix's shareholders' equity for the fiscal year ended 2008-12-31, as known on 2010-02-21?",
-   "company": "Netflix",
-   "cik": 1065280,
-   "metrics": [
-    "shareholders' equity"
-   ],
-   "periods": [
-    "2008-12-31"
-   ],
-   "as_of": "2010-02-21",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 453,
-   "kind": "too early",
-   "text": "What was Coca-Cola's shareholders' equity for the fiscal year ended 2016-12-31, as known on 2017-02-23?",
-   "company": "Coca-Cola",
-   "cik": 21344,
-   "metrics": [
-    "shareholders' equity"
-   ],
-   "periods": [
-    "2016-12-31"
-   ],
-   "as_of": "2017-02-23",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 454,
-   "kind": "too early",
-   "text": "What was Boeing's operating cash flow for the fiscal year ended 2016-12-31, as known on 2017-02-07?",
-   "company": "Boeing",
-   "cik": 12927,
-   "metrics": [
-    "operating cash flow"
-   ],
-   "periods": [
-    "2016-12-31"
-   ],
-   "as_of": "2017-02-07",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 455,
-   "kind": "too early",
-   "text": "What was Microsoft's inventory for the fiscal year ended 2026-06-30, as known on 2026-07-28?",
-   "company": "Microsoft",
-   "cik": 789019,
-   "metrics": [
-    "inventory"
-   ],
-   "periods": [
-    "2026-06-30"
-   ],
-   "as_of": "2026-07-28",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 456,
-   "kind": "too early",
-   "text": "What was McDonald's operating cash flow for the fiscal year ended 2024-12-31, as known on 2025-02-24?",
-   "company": "McDonald's",
-   "cik": 63908,
-   "metrics": [
-    "operating cash flow"
-   ],
-   "periods": [
-    "2024-12-31"
-   ],
-   "as_of": "2025-02-24",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 457,
-   "kind": "too early",
-   "text": "What was McDonald's net income for the fiscal year ended 2018-12-31, as known on 2019-02-21?",
-   "company": "McDonald's",
-   "cik": 63908,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2018-12-31"
-   ],
-   "as_of": "2019-02-21",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 458,
-   "kind": "too early",
-   "text": "What was Caterpillar's revenue for the fiscal year ended 2019-12-31, as known on 2020-02-18?",
-   "company": "Caterpillar",
-   "cik": 18230,
-   "metrics": [
-    "revenue"
-   ],
-   "periods": [
-    "2019-12-31"
-   ],
-   "as_of": "2020-02-18",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 459,
-   "kind": "too early",
-   "text": "What was Costco's inventory for the fiscal year ended 2015-08-30, as known on 2015-10-13?",
+   "text": "What was Costco's net income for the fiscal year ended 2015-08-30, as known on 2015-10-13?",
    "company": "Costco",
    "cik": 909832,
    "metrics": [
-    "inventory"
+    "net income"
    ],
    "periods": [
     "2015-08-30"
@@ -17170,37 +16334,18 @@
    }
   },
   {
-   "id": 460,
+   "id": 416,
    "kind": "too early",
-   "text": "What was Johnson & Johnson's operating cash flow for the fiscal year ended 2007-12-30, as known on 2010-02-28?",
-   "company": "Johnson & Johnson",
-   "cik": 200406,
-   "metrics": [
-    "operating cash flow"
-   ],
-   "periods": [
-    "2007-12-30"
-   ],
-   "as_of": "2010-02-28",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 461,
-   "kind": "too early",
-   "text": "What was Pfizer's revenue for the fiscal year ended 2023-12-31, as known on 2024-02-21?",
-   "company": "Pfizer",
-   "cik": 78003,
+   "text": "What was Boeing's revenue for the fiscal year ended 2016-12-31, as known on 2017-02-07?",
+   "company": "Boeing",
+   "cik": 12927,
    "metrics": [
     "revenue"
    ],
    "periods": [
-    "2023-12-31"
+    "2016-12-31"
    ],
-   "as_of": "2024-02-21",
+   "as_of": "2017-02-07",
    "answer": {
     "value": null,
     "op": "value",
@@ -17208,18 +16353,37 @@
    }
   },
   {
-   "id": 462,
+   "id": 417,
    "kind": "too early",
-   "text": "What was Microsoft's net income for the fiscal year ended 2014-06-30, as known on 2014-07-30?",
-   "company": "Microsoft",
-   "cik": 789019,
+   "text": "What was Costco's operating cash flow for the fiscal year ended 2023-09-03, as known on 2023-10-10?",
+   "company": "Costco",
+   "cik": 909832,
+   "metrics": [
+    "operating cash flow"
+   ],
+   "periods": [
+    "2023-09-03"
+   ],
+   "as_of": "2023-10-10",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 418,
+   "kind": "too early",
+   "text": "What was Coca-Cola's net income for the fiscal year ended 2009-12-31, as known on 2010-02-25?",
+   "company": "Coca-Cola",
+   "cik": 21344,
    "metrics": [
     "net income"
    ],
    "periods": [
-    "2014-06-30"
+    "2009-12-31"
    ],
-   "as_of": "2014-07-30",
+   "as_of": "2010-02-25",
    "answer": {
     "value": null,
     "op": "value",
@@ -17227,18 +16391,18 @@
    }
   },
   {
-   "id": 463,
+   "id": 419,
    "kind": "too early",
-   "text": "What was Nike's revenue for the fiscal year ended 2022-05-31, as known on 2022-07-20?",
-   "company": "Nike",
-   "cik": 320187,
+   "text": "What was Boeing's operating income for the fiscal year ended 2018-12-31, as known on 2019-02-07?",
+   "company": "Boeing",
+   "cik": 12927,
    "metrics": [
-    "revenue"
+    "operating income"
    ],
    "periods": [
-    "2022-05-31"
+    "2018-12-31"
    ],
-   "as_of": "2022-07-20",
+   "as_of": "2019-02-07",
    "answer": {
     "value": null,
     "op": "value",
@@ -17246,18 +16410,18 @@
    }
   },
   {
-   "id": 464,
+   "id": 420,
    "kind": "too early",
-   "text": "What was Apple's total assets for the fiscal year ended 2026-09-26, as known on 2026-11-02?",
-   "company": "Apple",
-   "cik": 320193,
+   "text": "What was Pfizer's total assets for the fiscal year ended 2025-12-31, as known on 2026-02-25?",
+   "company": "Pfizer",
+   "cik": 78003,
    "metrics": [
     "total assets"
    ],
    "periods": [
-    "2026-09-26"
+    "2025-12-31"
    ],
-   "as_of": "2026-11-02",
+   "as_of": "2026-02-25",
    "answer": {
     "value": null,
     "op": "value",
@@ -17265,18 +16429,56 @@
    }
   },
   {
-   "id": 465,
+   "id": 421,
    "kind": "too early",
-   "text": "What was Johnson & Johnson's revenue for the fiscal year ended 2023-12-31, as known on 2024-02-15?",
-   "company": "Johnson & Johnson",
-   "cik": 200406,
+   "text": "What was Microsoft's operating income for the fiscal year ended 2023-06-30, as known on 2023-07-26?",
+   "company": "Microsoft",
+   "cik": 789019,
+   "metrics": [
+    "operating income"
+   ],
+   "periods": [
+    "2023-06-30"
+   ],
+   "as_of": "2023-07-26",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 422,
+   "kind": "too early",
+   "text": "What was Apple's operating income for the fiscal year ended 2012-09-29, as known on 2012-10-30?",
+   "company": "Apple",
+   "cik": 320193,
+   "metrics": [
+    "operating income"
+   ],
+   "periods": [
+    "2012-09-29"
+   ],
+   "as_of": "2012-10-30",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 423,
+   "kind": "too early",
+   "text": "What was Boeing's revenue for the fiscal year ended 2014-12-31, as known on 2015-02-11?",
+   "company": "Boeing",
+   "cik": 12927,
    "metrics": [
     "revenue"
    ],
    "periods": [
-    "2023-12-31"
+    "2014-12-31"
    ],
-   "as_of": "2024-02-15",
+   "as_of": "2015-02-11",
    "answer": {
     "value": null,
     "op": "value",
@@ -17284,18 +16486,18 @@
    }
   },
   {
-   "id": 466,
+   "id": 424,
    "kind": "too early",
-   "text": "What was Walmart's operating cash flow for the fiscal year ended 2020-01-31, as known on 2020-03-19?",
-   "company": "Walmart",
-   "cik": 104169,
+   "text": "What was Netflix's revenue for the fiscal year ended 2014-12-31, as known on 2015-01-28?",
+   "company": "Netflix",
+   "cik": 1065280,
    "metrics": [
-    "operating cash flow"
+    "revenue"
    ],
    "periods": [
-    "2020-01-31"
+    "2014-12-31"
    ],
-   "as_of": "2020-03-19",
+   "as_of": "2015-01-28",
    "answer": {
     "value": null,
     "op": "value",
@@ -17303,18 +16505,75 @@
    }
   },
   {
-   "id": 467,
+   "id": 425,
    "kind": "too early",
-   "text": "What was Boeing's total assets for the fiscal year ended 2019-12-31, as known on 2020-01-30?",
+   "text": "What was McDonald's net income for the fiscal year ended 2017-12-31, as known on 2018-02-22?",
+   "company": "McDonald's",
+   "cik": 63908,
+   "metrics": [
+    "net income"
+   ],
+   "periods": [
+    "2017-12-31"
+   ],
+   "as_of": "2018-02-22",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 426,
+   "kind": "too early",
+   "text": "What was Costco's inventory for the fiscal year ended 2014-08-31, as known on 2014-10-14?",
+   "company": "Costco",
+   "cik": 909832,
+   "metrics": [
+    "inventory"
+   ],
+   "periods": [
+    "2014-08-31"
+   ],
+   "as_of": "2014-10-14",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 427,
+   "kind": "too early",
+   "text": "What was Apple's operating income for the fiscal year ended 2010-09-25, as known on 2010-10-26?",
+   "company": "Apple",
+   "cik": 320193,
+   "metrics": [
+    "operating income"
+   ],
+   "periods": [
+    "2010-09-25"
+   ],
+   "as_of": "2010-10-26",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 428,
+   "kind": "too early",
+   "text": "What was Boeing's total assets for the fiscal year ended 2024-12-31, as known on 2025-02-02?",
    "company": "Boeing",
    "cik": 12927,
    "metrics": [
     "total assets"
    ],
    "periods": [
-    "2019-12-31"
+    "2024-12-31"
    ],
-   "as_of": "2020-01-30",
+   "as_of": "2025-02-02",
    "answer": {
     "value": null,
     "op": "value",
@@ -17322,7 +16581,102 @@
    }
   },
   {
-   "id": 468,
+   "id": 429,
+   "kind": "too early",
+   "text": "What was Pfizer's inventory for the fiscal year ended 2017-12-31, as known on 2018-02-21?",
+   "company": "Pfizer",
+   "cik": 78003,
+   "metrics": [
+    "inventory"
+   ],
+   "periods": [
+    "2017-12-31"
+   ],
+   "as_of": "2018-02-21",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 430,
+   "kind": "too early",
+   "text": "What was Caterpillar's operating income for the fiscal year ended 2016-12-31, as known on 2017-02-14?",
+   "company": "Caterpillar",
+   "cik": 18230,
+   "metrics": [
+    "operating income"
+   ],
+   "periods": [
+    "2016-12-31"
+   ],
+   "as_of": "2017-02-14",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 431,
+   "kind": "too early",
+   "text": "What was Johnson & Johnson's operating cash flow for the fiscal year ended 2013-12-29, as known on 2014-02-20?",
+   "company": "Johnson & Johnson",
+   "cik": 200406,
+   "metrics": [
+    "operating cash flow"
+   ],
+   "periods": [
+    "2013-12-29"
+   ],
+   "as_of": "2014-02-20",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 432,
+   "kind": "too early",
+   "text": "What was Pfizer's net income for the fiscal year ended 2012-12-31, as known on 2013-02-27?",
+   "company": "Pfizer",
+   "cik": 78003,
+   "metrics": [
+    "net income"
+   ],
+   "periods": [
+    "2012-12-31"
+   ],
+   "as_of": "2013-02-27",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 433,
+   "kind": "too early",
+   "text": "What was Caterpillar's revenue for the fiscal year ended 2025-12-31, as known on 2026-02-12?",
+   "company": "Caterpillar",
+   "cik": 18230,
+   "metrics": [
+    "revenue"
+   ],
+   "periods": [
+    "2025-12-31"
+   ],
+   "as_of": "2026-02-12",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 434,
    "kind": "too early",
    "text": "What was Apple's inventory for the fiscal year ended 2017-09-30, as known on 2017-11-02?",
    "company": "Apple",
@@ -17341,431 +16695,13 @@
    }
   },
   {
-   "id": 469,
+   "id": 435,
    "kind": "too early",
-   "text": "What was Coca-Cola's inventory for the fiscal year ended 2019-12-31, as known on 2020-02-23?",
-   "company": "Coca-Cola",
-   "cik": 21344,
-   "metrics": [
-    "inventory"
-   ],
-   "periods": [
-    "2019-12-31"
-   ],
-   "as_of": "2020-02-23",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 470,
-   "kind": "too early",
-   "text": "What was Apple's net income for the fiscal year ended 2021-09-25, as known on 2021-10-28?",
-   "company": "Apple",
-   "cik": 320193,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2021-09-25"
-   ],
-   "as_of": "2021-10-28",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 471,
-   "kind": "too early",
-   "text": "What was Netflix's net income for the fiscal year ended 2018-12-31, as known on 2019-01-28?",
-   "company": "Netflix",
-   "cik": 1065280,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2018-12-31"
-   ],
-   "as_of": "2019-01-28",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 472,
-   "kind": "too early",
-   "text": "What was Microsoft's net income for the fiscal year ended 2012-06-30, as known on 2012-07-25?",
-   "company": "Microsoft",
-   "cik": 789019,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2012-06-30"
-   ],
-   "as_of": "2012-07-25",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 473,
-   "kind": "too early",
-   "text": "What was Coca-Cola's shareholders' equity for the fiscal year ended 2020-12-31, as known on 2021-02-24?",
-   "company": "Coca-Cola",
-   "cik": 21344,
-   "metrics": [
-    "shareholders' equity"
-   ],
-   "periods": [
-    "2020-12-31"
-   ],
-   "as_of": "2021-02-24",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 474,
-   "kind": "too early",
-   "text": "What was Microsoft's revenue for the fiscal year ended 2021-06-30, as known on 2021-07-28?",
-   "company": "Microsoft",
-   "cik": 789019,
-   "metrics": [
-    "revenue"
-   ],
-   "periods": [
-    "2021-06-30"
-   ],
-   "as_of": "2021-07-28",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 475,
-   "kind": "too early",
-   "text": "What was Caterpillar's total assets for the fiscal year ended 2022-12-31, as known on 2023-02-14?",
-   "company": "Caterpillar",
-   "cik": 18230,
-   "metrics": [
-    "total assets"
-   ],
-   "periods": [
-    "2022-12-31"
-   ],
-   "as_of": "2023-02-14",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 476,
-   "kind": "too early",
-   "text": "What was Coca-Cola's net income for the fiscal year ended 2016-12-31, as known on 2017-02-23?",
-   "company": "Coca-Cola",
-   "cik": 21344,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2016-12-31"
-   ],
-   "as_of": "2017-02-23",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 477,
-   "kind": "too early",
-   "text": "What was Apple's shareholders' equity for the fiscal year ended 2024-09-28, as known on 2024-10-31?",
-   "company": "Apple",
-   "cik": 320193,
-   "metrics": [
-    "shareholders' equity"
-   ],
-   "periods": [
-    "2024-09-28"
-   ],
-   "as_of": "2024-10-31",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 478,
-   "kind": "too early",
-   "text": "What was Coca-Cola's inventory for the fiscal year ended 2010-12-31, as known on 2011-02-27?",
-   "company": "Coca-Cola",
-   "cik": 21344,
-   "metrics": [
-    "inventory"
-   ],
-   "periods": [
-    "2010-12-31"
-   ],
-   "as_of": "2011-02-27",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 479,
-   "kind": "too early",
-   "text": "What was Microsoft's research and development expense for the fiscal year ended 2025-06-30, as known on 2025-07-29?",
-   "company": "Microsoft",
-   "cik": 789019,
-   "metrics": [
-    "research and development expense"
-   ],
-   "periods": [
-    "2025-06-30"
-   ],
-   "as_of": "2025-07-29",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 480,
-   "kind": "too early",
-   "text": "What was Costco's net income for the fiscal year ended 2022-08-28, as known on 2022-10-04?",
-   "company": "Costco",
-   "cik": 909832,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2022-08-28"
-   ],
-   "as_of": "2022-10-04",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 481,
-   "kind": "too early",
-   "text": "What was Apple's net income for the fiscal year ended 2010-09-25, as known on 2010-10-26?",
-   "company": "Apple",
-   "cik": 320193,
-   "metrics": [
-    "net income"
-   ],
-   "periods": [
-    "2010-09-25"
-   ],
-   "as_of": "2010-10-26",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 482,
-   "kind": "too early",
-   "text": "What was McDonald's shareholders' equity for the fiscal year ended 2020-12-31, as known on 2021-02-22?",
-   "company": "McDonald's",
-   "cik": 63908,
-   "metrics": [
-    "shareholders' equity"
-   ],
-   "periods": [
-    "2020-12-31"
-   ],
-   "as_of": "2021-02-22",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 483,
-   "kind": "too early",
-   "text": "What was Boeing's research and development expense for the fiscal year ended 2021-12-31, as known on 2022-01-30?",
-   "company": "Boeing",
-   "cik": 12927,
-   "metrics": [
-    "research and development expense"
-   ],
-   "periods": [
-    "2021-12-31"
-   ],
-   "as_of": "2022-01-30",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 484,
-   "kind": "too early",
-   "text": "What was Coca-Cola's inventory for the fiscal year ended 2017-12-31, as known on 2018-02-22?",
-   "company": "Coca-Cola",
-   "cik": 21344,
-   "metrics": [
-    "inventory"
-   ],
-   "periods": [
-    "2017-12-31"
-   ],
-   "as_of": "2018-02-22",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 485,
-   "kind": "too early",
-   "text": "What was Netflix's revenue for the fiscal year ended 2011-12-31, as known on 2012-02-09?",
-   "company": "Netflix",
-   "cik": 1065280,
-   "metrics": [
-    "revenue"
-   ],
-   "periods": [
-    "2011-12-31"
-   ],
-   "as_of": "2012-02-09",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 486,
-   "kind": "too early",
-   "text": "What was Microsoft's total assets for the fiscal year ended 2022-06-30, as known on 2022-07-27?",
+   "text": "What was Microsoft's total assets for the fiscal year ended 2019-06-30, as known on 2019-07-31?",
    "company": "Microsoft",
    "cik": 789019,
    "metrics": [
     "total assets"
-   ],
-   "periods": [
-    "2022-06-30"
-   ],
-   "as_of": "2022-07-27",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 487,
-   "kind": "too early",
-   "text": "What was Apple's research and development expense for the fiscal year ended 2016-09-24, as known on 2016-10-25?",
-   "company": "Apple",
-   "cik": 320193,
-   "metrics": [
-    "research and development expense"
-   ],
-   "periods": [
-    "2016-09-24"
-   ],
-   "as_of": "2016-10-25",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 488,
-   "kind": "too early",
-   "text": "What was McDonald's operating income for the fiscal year ended 2024-12-31, as known on 2025-02-24?",
-   "company": "McDonald's",
-   "cik": 63908,
-   "metrics": [
-    "operating income"
-   ],
-   "periods": [
-    "2024-12-31"
-   ],
-   "as_of": "2025-02-24",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 489,
-   "kind": "too early",
-   "text": "What was Johnson & Johnson's total assets for the fiscal year ended 2008-12-28, as known on 2010-02-28?",
-   "company": "Johnson & Johnson",
-   "cik": 200406,
-   "metrics": [
-    "total assets"
-   ],
-   "periods": [
-    "2008-12-28"
-   ],
-   "as_of": "2010-02-28",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 490,
-   "kind": "too early",
-   "text": "What was Coca-Cola's operating cash flow for the fiscal year ended 2011-12-31, as known on 2012-02-22?",
-   "company": "Coca-Cola",
-   "cik": 21344,
-   "metrics": [
-    "operating cash flow"
-   ],
-   "periods": [
-    "2011-12-31"
-   ],
-   "as_of": "2012-02-22",
-   "answer": {
-    "value": null,
-    "op": "value",
-    "facts": []
-   }
-  },
-  {
-   "id": 491,
-   "kind": "too early",
-   "text": "What was Microsoft's operating cash flow for the fiscal year ended 2019-06-30, as known on 2019-07-31?",
-   "company": "Microsoft",
-   "cik": 789019,
-   "metrics": [
-    "operating cash flow"
    ],
    "periods": [
     "2019-06-30"
@@ -17778,18 +16714,18 @@
    }
   },
   {
-   "id": 492,
+   "id": 436,
    "kind": "too early",
-   "text": "What was Coca-Cola's shareholders' equity for the fiscal year ended 2023-12-31, as known on 2024-02-19?",
+   "text": "What was Coca-Cola's shareholders' equity for the fiscal year ended 2009-12-31, as known on 2010-02-25?",
    "company": "Coca-Cola",
    "cik": 21344,
    "metrics": [
     "shareholders' equity"
    ],
    "periods": [
-    "2023-12-31"
+    "2009-12-31"
    ],
-   "as_of": "2024-02-19",
+   "as_of": "2010-02-25",
    "answer": {
     "value": null,
     "op": "value",
@@ -17797,18 +16733,797 @@
    }
   },
   {
-   "id": 493,
+   "id": 437,
    "kind": "too early",
-   "text": "What was Apple's total assets for the fiscal year ended 2012-09-29, as known on 2012-10-30?",
+   "text": "What was Microsoft's research and development expense for the fiscal year ended 2019-06-30, as known on 2019-07-31?",
+   "company": "Microsoft",
+   "cik": 789019,
+   "metrics": [
+    "research and development expense"
+   ],
+   "periods": [
+    "2019-06-30"
+   ],
+   "as_of": "2019-07-31",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 438,
+   "kind": "too early",
+   "text": "What was Microsoft's net income for the fiscal year ended 2024-06-30, as known on 2024-07-29?",
+   "company": "Microsoft",
+   "cik": 789019,
+   "metrics": [
+    "net income"
+   ],
+   "periods": [
+    "2024-06-30"
+   ],
+   "as_of": "2024-07-29",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 439,
+   "kind": "too early",
+   "text": "What was Nike's operating cash flow for the fiscal year ended 2017-05-31, as known on 2017-07-19?",
+   "company": "Nike",
+   "cik": 320187,
+   "metrics": [
+    "operating cash flow"
+   ],
+   "periods": [
+    "2017-05-31"
+   ],
+   "as_of": "2017-07-19",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 440,
+   "kind": "too early",
+   "text": "What was Nike's total assets for the fiscal year ended 2013-05-31, as known on 2013-07-22?",
+   "company": "Nike",
+   "cik": 320187,
+   "metrics": [
+    "total assets"
+   ],
+   "periods": [
+    "2013-05-31"
+   ],
+   "as_of": "2013-07-22",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 441,
+   "kind": "too early",
+   "text": "What was Apple's research and development expense for the fiscal year ended 2021-09-25, as known on 2021-10-28?",
+   "company": "Apple",
+   "cik": 320193,
+   "metrics": [
+    "research and development expense"
+   ],
+   "periods": [
+    "2021-09-25"
+   ],
+   "as_of": "2021-10-28",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 442,
+   "kind": "too early",
+   "text": "What was Walmart's shareholders' equity for the fiscal year ended 2023-01-31, as known on 2023-03-16?",
+   "company": "Walmart",
+   "cik": 104169,
+   "metrics": [
+    "shareholders' equity"
+   ],
+   "periods": [
+    "2023-01-31"
+   ],
+   "as_of": "2023-03-16",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 443,
+   "kind": "too early",
+   "text": "What was Nike's total assets for the fiscal year ended 2010-05-31, as known on 2010-07-19?",
+   "company": "Nike",
+   "cik": 320187,
+   "metrics": [
+    "total assets"
+   ],
+   "periods": [
+    "2010-05-31"
+   ],
+   "as_of": "2010-07-19",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 444,
+   "kind": "too early",
+   "text": "What was Microsoft's inventory for the fiscal year ended 2019-06-30, as known on 2019-07-31?",
+   "company": "Microsoft",
+   "cik": 789019,
+   "metrics": [
+    "inventory"
+   ],
+   "periods": [
+    "2019-06-30"
+   ],
+   "as_of": "2019-07-31",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 445,
+   "kind": "too early",
+   "text": "What was Costco's operating cash flow for the fiscal year ended 2025-08-31, as known on 2025-10-07?",
+   "company": "Costco",
+   "cik": 909832,
+   "metrics": [
+    "operating cash flow"
+   ],
+   "periods": [
+    "2025-08-31"
+   ],
+   "as_of": "2025-10-07",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 446,
+   "kind": "too early",
+   "text": "What was Nike's net income for the fiscal year ended 2020-05-31, as known on 2020-07-23?",
+   "company": "Nike",
+   "cik": 320187,
+   "metrics": [
+    "net income"
+   ],
+   "periods": [
+    "2020-05-31"
+   ],
+   "as_of": "2020-07-23",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 447,
+   "kind": "too early",
+   "text": "What was Costco's net income for the fiscal year ended 2020-08-30, as known on 2020-10-06?",
+   "company": "Costco",
+   "cik": 909832,
+   "metrics": [
+    "net income"
+   ],
+   "periods": [
+    "2020-08-30"
+   ],
+   "as_of": "2020-10-06",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 448,
+   "kind": "too early",
+   "text": "What was Walmart's net income for the fiscal year ended 2025-01-31, as known on 2025-03-13?",
+   "company": "Walmart",
+   "cik": 104169,
+   "metrics": [
+    "net income"
+   ],
+   "periods": [
+    "2025-01-31"
+   ],
+   "as_of": "2025-03-13",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 449,
+   "kind": "too early",
+   "text": "What was Caterpillar's total assets for the fiscal year ended 2012-12-31, as known on 2013-02-18?",
+   "company": "Caterpillar",
+   "cik": 18230,
+   "metrics": [
+    "total assets"
+   ],
+   "periods": [
+    "2012-12-31"
+   ],
+   "as_of": "2013-02-18",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 450,
+   "kind": "too early",
+   "text": "What was Caterpillar's operating income for the fiscal year ended 2011-12-31, as known on 2012-02-20?",
+   "company": "Caterpillar",
+   "cik": 18230,
+   "metrics": [
+    "operating income"
+   ],
+   "periods": [
+    "2011-12-31"
+   ],
+   "as_of": "2012-02-20",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 451,
+   "kind": "too early",
+   "text": "What was Netflix's operating income for the fiscal year ended 2014-12-31, as known on 2015-01-28?",
+   "company": "Netflix",
+   "cik": 1065280,
+   "metrics": [
+    "operating income"
+   ],
+   "periods": [
+    "2014-12-31"
+   ],
+   "as_of": "2015-01-28",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 452,
+   "kind": "too early",
+   "text": "What was McDonald's shareholders' equity for the fiscal year ended 2022-12-31, as known on 2023-02-23?",
+   "company": "McDonald's",
+   "cik": 63908,
+   "metrics": [
+    "shareholders' equity"
+   ],
+   "periods": [
+    "2022-12-31"
+   ],
+   "as_of": "2023-02-23",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 453,
+   "kind": "too early",
+   "text": "What was Pfizer's shareholders' equity for the fiscal year ended 2025-12-31, as known on 2026-02-25?",
+   "company": "Pfizer",
+   "cik": 78003,
+   "metrics": [
+    "shareholders' equity"
+   ],
+   "periods": [
+    "2025-12-31"
+   ],
+   "as_of": "2026-02-25",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 454,
+   "kind": "too early",
+   "text": "What was Microsoft's operating income for the fiscal year ended 2018-06-30, as known on 2018-08-02?",
+   "company": "Microsoft",
+   "cik": 789019,
+   "metrics": [
+    "operating income"
+   ],
+   "periods": [
+    "2018-06-30"
+   ],
+   "as_of": "2018-08-02",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 455,
+   "kind": "too early",
+   "text": "What was Nike's shareholders' equity for the fiscal year ended 2011-05-31, as known on 2011-07-21?",
+   "company": "Nike",
+   "cik": 320187,
+   "metrics": [
+    "shareholders' equity"
+   ],
+   "periods": [
+    "2011-05-31"
+   ],
+   "as_of": "2011-07-21",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 456,
+   "kind": "too early",
+   "text": "What was Apple's shareholders' equity for the fiscal year ended 2021-09-25, as known on 2021-10-28?",
+   "company": "Apple",
+   "cik": 320193,
+   "metrics": [
+    "shareholders' equity"
+   ],
+   "periods": [
+    "2021-09-25"
+   ],
+   "as_of": "2021-10-28",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 457,
+   "kind": "too early",
+   "text": "What was Walmart's inventory for the fiscal year ended 2010-01-31, as known on 2010-03-29?",
+   "company": "Walmart",
+   "cik": 104169,
+   "metrics": [
+    "inventory"
+   ],
+   "periods": [
+    "2010-01-31"
+   ],
+   "as_of": "2010-03-29",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 458,
+   "kind": "too early",
+   "text": "What was Costco's total assets for the fiscal year ended 2015-08-30, as known on 2015-10-13?",
+   "company": "Costco",
+   "cik": 909832,
+   "metrics": [
+    "total assets"
+   ],
+   "periods": [
+    "2015-08-30"
+   ],
+   "as_of": "2015-10-13",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 459,
+   "kind": "too early",
+   "text": "What was Microsoft's revenue for the fiscal year ended 2017-06-30, as known on 2017-08-01?",
+   "company": "Microsoft",
+   "cik": 789019,
+   "metrics": [
+    "revenue"
+   ],
+   "periods": [
+    "2017-06-30"
+   ],
+   "as_of": "2017-08-01",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 460,
+   "kind": "too early",
+   "text": "What was Nike's operating cash flow for the fiscal year ended 2024-05-31, as known on 2024-07-24?",
+   "company": "Nike",
+   "cik": 320187,
+   "metrics": [
+    "operating cash flow"
+   ],
+   "periods": [
+    "2024-05-31"
+   ],
+   "as_of": "2024-07-24",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 461,
+   "kind": "too early",
+   "text": "What was Apple's net income for the fiscal year ended 2025-09-27, as known on 2025-10-30?",
+   "company": "Apple",
+   "cik": 320193,
+   "metrics": [
+    "net income"
+   ],
+   "periods": [
+    "2025-09-27"
+   ],
+   "as_of": "2025-10-30",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 462,
+   "kind": "too early",
+   "text": "What was Johnson & Johnson's total assets for the fiscal year ended 2018-12-30, as known on 2019-02-19?",
+   "company": "Johnson & Johnson",
+   "cik": 200406,
+   "metrics": [
+    "total assets"
+   ],
+   "periods": [
+    "2018-12-30"
+   ],
+   "as_of": "2019-02-19",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 463,
+   "kind": "too early",
+   "text": "What was Microsoft's operating income for the fiscal year ended 2016-06-30, as known on 2016-07-27?",
+   "company": "Microsoft",
+   "cik": 789019,
+   "metrics": [
+    "operating income"
+   ],
+   "periods": [
+    "2016-06-30"
+   ],
+   "as_of": "2016-07-27",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 464,
+   "kind": "too early",
+   "text": "What was Nike's net income for the fiscal year ended 2024-05-31, as known on 2024-07-24?",
+   "company": "Nike",
+   "cik": 320187,
+   "metrics": [
+    "net income"
+   ],
+   "periods": [
+    "2024-05-31"
+   ],
+   "as_of": "2024-07-24",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 465,
+   "kind": "too early",
+   "text": "What was Microsoft's net income for the fiscal year ended 2023-06-30, as known on 2023-07-26?",
+   "company": "Microsoft",
+   "cik": 789019,
+   "metrics": [
+    "net income"
+   ],
+   "periods": [
+    "2023-06-30"
+   ],
+   "as_of": "2023-07-26",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 466,
+   "kind": "too early",
+   "text": "What was Netflix's shareholders' equity for the fiscal year ended 2024-12-31, as known on 2025-01-26?",
+   "company": "Netflix",
+   "cik": 1065280,
+   "metrics": [
+    "shareholders' equity"
+   ],
+   "periods": [
+    "2024-12-31"
+   ],
+   "as_of": "2025-01-26",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 467,
+   "kind": "too early",
+   "text": "What was Coca-Cola's total assets for the fiscal year ended 2013-12-31, as known on 2014-02-26?",
+   "company": "Coca-Cola",
+   "cik": 21344,
+   "metrics": [
+    "total assets"
+   ],
+   "periods": [
+    "2013-12-31"
+   ],
+   "as_of": "2014-02-26",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 468,
+   "kind": "too early",
+   "text": "What was Apple's inventory for the fiscal year ended 2022-09-24, as known on 2022-10-27?",
+   "company": "Apple",
+   "cik": 320193,
+   "metrics": [
+    "inventory"
+   ],
+   "periods": [
+    "2022-09-24"
+   ],
+   "as_of": "2022-10-27",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 469,
+   "kind": "too early",
+   "text": "What was Nike's operating cash flow for the fiscal year ended 2015-05-31, as known on 2015-07-22?",
+   "company": "Nike",
+   "cik": 320187,
+   "metrics": [
+    "operating cash flow"
+   ],
+   "periods": [
+    "2015-05-31"
+   ],
+   "as_of": "2015-07-22",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 470,
+   "kind": "too early",
+   "text": "What was Microsoft's shareholders' equity for the fiscal year ended 2020-06-30, as known on 2020-07-29?",
+   "company": "Microsoft",
+   "cik": 789019,
+   "metrics": [
+    "shareholders' equity"
+   ],
+   "periods": [
+    "2020-06-30"
+   ],
+   "as_of": "2020-07-29",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 471,
+   "kind": "too early",
+   "text": "What was McDonald's revenue for the fiscal year ended 2024-12-31, as known on 2025-02-24?",
+   "company": "McDonald's",
+   "cik": 63908,
+   "metrics": [
+    "revenue"
+   ],
+   "periods": [
+    "2024-12-31"
+   ],
+   "as_of": "2025-02-24",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 472,
+   "kind": "too early",
+   "text": "What was Apple's net income for the fiscal year ended 2014-09-27, as known on 2014-10-26?",
+   "company": "Apple",
+   "cik": 320193,
+   "metrics": [
+    "net income"
+   ],
+   "periods": [
+    "2014-09-27"
+   ],
+   "as_of": "2014-10-26",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 473,
+   "kind": "too early",
+   "text": "What was Netflix's revenue for the fiscal year ended 2012-12-31, as known on 2013-01-31?",
+   "company": "Netflix",
+   "cik": 1065280,
+   "metrics": [
+    "revenue"
+   ],
+   "periods": [
+    "2012-12-31"
+   ],
+   "as_of": "2013-01-31",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 474,
+   "kind": "too early",
+   "text": "What was Costco's operating cash flow for the fiscal year ended 2011-08-28, as known on 2011-10-13?",
+   "company": "Costco",
+   "cik": 909832,
+   "metrics": [
+    "operating cash flow"
+   ],
+   "periods": [
+    "2011-08-28"
+   ],
+   "as_of": "2011-10-13",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 475,
+   "kind": "too early",
+   "text": "What was Nike's operating cash flow for the fiscal year ended 2022-05-31, as known on 2022-07-20?",
+   "company": "Nike",
+   "cik": 320187,
+   "metrics": [
+    "operating cash flow"
+   ],
+   "periods": [
+    "2022-05-31"
+   ],
+   "as_of": "2022-07-20",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 476,
+   "kind": "too early",
+   "text": "What was Johnson & Johnson's operating cash flow for the fiscal year ended 2010-01-03, as known on 2010-02-28?",
+   "company": "Johnson & Johnson",
+   "cik": 200406,
+   "metrics": [
+    "operating cash flow"
+   ],
+   "periods": [
+    "2010-01-03"
+   ],
+   "as_of": "2010-02-28",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 477,
+   "kind": "too early",
+   "text": "What was Microsoft's inventory for the fiscal year ended 2018-06-30, as known on 2018-08-02?",
+   "company": "Microsoft",
+   "cik": 789019,
+   "metrics": [
+    "inventory"
+   ],
+   "periods": [
+    "2018-06-30"
+   ],
+   "as_of": "2018-08-02",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 478,
+   "kind": "too early",
+   "text": "What was Apple's total assets for the fiscal year ended 2010-09-25, as known on 2010-10-26?",
    "company": "Apple",
    "cik": 320193,
    "metrics": [
     "total assets"
    ],
    "periods": [
-    "2012-09-29"
+    "2010-09-25"
    ],
-   "as_of": "2012-10-30",
+   "as_of": "2010-10-26",
    "answer": {
     "value": null,
     "op": "value",
@@ -17816,18 +17531,75 @@
    }
   },
   {
-   "id": 494,
+   "id": 479,
    "kind": "too early",
-   "text": "What was Walmart's operating cash flow for the fiscal year ended 2015-01-31, as known on 2015-03-31?",
-   "company": "Walmart",
-   "cik": 104169,
+   "text": "What was Caterpillar's research and development expense for the fiscal year ended 2010-12-31, as known on 2011-02-21?",
+   "company": "Caterpillar",
+   "cik": 18230,
+   "metrics": [
+    "research and development expense"
+   ],
+   "periods": [
+    "2010-12-31"
+   ],
+   "as_of": "2011-02-21",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 480,
+   "kind": "too early",
+   "text": "What was Coca-Cola's inventory for the fiscal year ended 2012-12-31, as known on 2013-02-26?",
+   "company": "Coca-Cola",
+   "cik": 21344,
+   "metrics": [
+    "inventory"
+   ],
+   "periods": [
+    "2012-12-31"
+   ],
+   "as_of": "2013-02-26",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 481,
+   "kind": "too early",
+   "text": "What was Microsoft's total assets for the fiscal year ended 2012-06-30, as known on 2012-07-25?",
+   "company": "Microsoft",
+   "cik": 789019,
+   "metrics": [
+    "total assets"
+   ],
+   "periods": [
+    "2012-06-30"
+   ],
+   "as_of": "2012-07-25",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 482,
+   "kind": "too early",
+   "text": "What was Nike's operating cash flow for the fiscal year ended 2010-05-31, as known on 2010-07-19?",
+   "company": "Nike",
+   "cik": 320187,
    "metrics": [
     "operating cash flow"
    ],
    "periods": [
-    "2015-01-31"
+    "2010-05-31"
    ],
-   "as_of": "2015-03-31",
+   "as_of": "2010-07-19",
    "answer": {
     "value": null,
     "op": "value",
@@ -17835,7 +17607,26 @@
    }
   },
   {
-   "id": 495,
+   "id": 483,
+   "kind": "too early",
+   "text": "What was Apple's total assets for the fiscal year ended 2025-09-27, as known on 2025-10-30?",
+   "company": "Apple",
+   "cik": 320193,
+   "metrics": [
+    "total assets"
+   ],
+   "periods": [
+    "2025-09-27"
+   ],
+   "as_of": "2025-10-30",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 484,
    "kind": "too early",
    "text": "What was Walmart's shareholders' equity for the fiscal year ended 2022-01-31, as known on 2022-03-17?",
    "company": "Walmart",
@@ -17854,18 +17645,227 @@
    }
   },
   {
-   "id": 496,
+   "id": 485,
    "kind": "too early",
-   "text": "What was Nike's shareholders' equity for the fiscal year ended 2013-05-31, as known on 2013-07-22?",
-   "company": "Nike",
-   "cik": 320187,
+   "text": "What was Coca-Cola's net income for the fiscal year ended 2022-12-31, as known on 2023-02-20?",
+   "company": "Coca-Cola",
+   "cik": 21344,
+   "metrics": [
+    "net income"
+   ],
+   "periods": [
+    "2022-12-31"
+   ],
+   "as_of": "2023-02-20",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 486,
+   "kind": "too early",
+   "text": "What was Pfizer's total assets for the fiscal year ended 2011-12-31, as known on 2012-02-27?",
+   "company": "Pfizer",
+   "cik": 78003,
+   "metrics": [
+    "total assets"
+   ],
+   "periods": [
+    "2011-12-31"
+   ],
+   "as_of": "2012-02-27",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 487,
+   "kind": "too early",
+   "text": "What was Johnson & Johnson's operating cash flow for the fiscal year ended 2023-12-31, as known on 2024-02-15?",
+   "company": "Johnson & Johnson",
+   "cik": 200406,
+   "metrics": [
+    "operating cash flow"
+   ],
+   "periods": [
+    "2023-12-31"
+   ],
+   "as_of": "2024-02-15",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 488,
+   "kind": "too early",
+   "text": "What was Pfizer's operating cash flow for the fiscal year ended 2014-12-31, as known on 2015-02-26?",
+   "company": "Pfizer",
+   "cik": 78003,
+   "metrics": [
+    "operating cash flow"
+   ],
+   "periods": [
+    "2014-12-31"
+   ],
+   "as_of": "2015-02-26",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 489,
+   "kind": "too early",
+   "text": "What was Caterpillar's research and development expense for the fiscal year ended 2018-12-31, as known on 2019-02-13?",
+   "company": "Caterpillar",
+   "cik": 18230,
+   "metrics": [
+    "research and development expense"
+   ],
+   "periods": [
+    "2018-12-31"
+   ],
+   "as_of": "2019-02-13",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 490,
+   "kind": "too early",
+   "text": "What was Coca-Cola's operating income for the fiscal year ended 2013-12-31, as known on 2014-02-26?",
+   "company": "Coca-Cola",
+   "cik": 21344,
+   "metrics": [
+    "operating income"
+   ],
+   "periods": [
+    "2013-12-31"
+   ],
+   "as_of": "2014-02-26",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 491,
+   "kind": "too early",
+   "text": "What was Pfizer's revenue for the fiscal year ended 2013-12-31, as known on 2014-02-27?",
+   "company": "Pfizer",
+   "cik": 78003,
+   "metrics": [
+    "revenue"
+   ],
+   "periods": [
+    "2013-12-31"
+   ],
+   "as_of": "2014-02-27",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 492,
+   "kind": "too early",
+   "text": "What was Costco's inventory for the fiscal year ended 2025-08-31, as known on 2025-10-07?",
+   "company": "Costco",
+   "cik": 909832,
+   "metrics": [
+    "inventory"
+   ],
+   "periods": [
+    "2025-08-31"
+   ],
+   "as_of": "2025-10-07",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 493,
+   "kind": "too early",
+   "text": "What was McDonald's inventory for the fiscal year ended 2017-12-31, as known on 2018-02-22?",
+   "company": "McDonald's",
+   "cik": 63908,
+   "metrics": [
+    "inventory"
+   ],
+   "periods": [
+    "2017-12-31"
+   ],
+   "as_of": "2018-02-22",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 494,
+   "kind": "too early",
+   "text": "What was Walmart's shareholders' equity for the fiscal year ended 2016-01-31, as known on 2016-03-29?",
+   "company": "Walmart",
+   "cik": 104169,
    "metrics": [
     "shareholders' equity"
    ],
    "periods": [
-    "2013-05-31"
+    "2016-01-31"
    ],
-   "as_of": "2013-07-22",
+   "as_of": "2016-03-29",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 495,
+   "kind": "too early",
+   "text": "What was Nike's total assets for the fiscal year ended 2011-05-31, as known on 2011-07-21?",
+   "company": "Nike",
+   "cik": 320187,
+   "metrics": [
+    "total assets"
+   ],
+   "periods": [
+    "2011-05-31"
+   ],
+   "as_of": "2011-07-21",
+   "answer": {
+    "value": null,
+    "op": "value",
+    "facts": []
+   }
+  },
+  {
+   "id": 496,
+   "kind": "too early",
+   "text": "What was Boeing's net income for the fiscal year ended 2015-12-31, as known on 2016-02-09?",
+   "company": "Boeing",
+   "cik": 12927,
+   "metrics": [
+    "net income"
+   ],
+   "periods": [
+    "2015-12-31"
+   ],
+   "as_of": "2016-02-09",
    "answer": {
     "value": null,
     "op": "value",
@@ -17875,16 +17875,16 @@
   {
    "id": 497,
    "kind": "too early",
-   "text": "What was Netflix's revenue for the fiscal year ended 2025-12-31, as known on 2026-01-22?",
-   "company": "Netflix",
-   "cik": 1065280,
+   "text": "What was Nike's revenue for the fiscal year ended 2020-05-31, as known on 2020-07-23?",
+   "company": "Nike",
+   "cik": 320187,
    "metrics": [
     "revenue"
    ],
    "periods": [
-    "2025-12-31"
+    "2020-05-31"
    ],
-   "as_of": "2026-01-22",
+   "as_of": "2020-07-23",
    "answer": {
     "value": null,
     "op": "value",
@@ -17894,16 +17894,16 @@
   {
    "id": 498,
    "kind": "too early",
-   "text": "What was Nike's total assets for the fiscal year ended 2019-05-31, as known on 2019-07-22?",
-   "company": "Nike",
-   "cik": 320187,
+   "text": "What was Apple's research and development expense for the fiscal year ended 2015-09-26, as known on 2015-10-27?",
+   "company": "Apple",
+   "cik": 320193,
    "metrics": [
-    "total assets"
+    "research and development expense"
    ],
    "periods": [
-    "2019-05-31"
+    "2015-09-26"
    ],
-   "as_of": "2019-07-22",
+   "as_of": "2015-10-27",
    "answer": {
     "value": null,
     "op": "value",
@@ -17913,16 +17913,16 @@
   {
    "id": 499,
    "kind": "too early",
-   "text": "What was McDonald's operating cash flow for the fiscal year ended 2013-12-31, as known on 2014-02-23?",
-   "company": "McDonald's",
-   "cik": 63908,
+   "text": "What was Apple's net income for the fiscal year ended 2022-09-24, as known on 2022-10-27?",
+   "company": "Apple",
+   "cik": 320193,
    "metrics": [
-    "operating cash flow"
+    "net income"
    ],
    "periods": [
-    "2013-12-31"
+    "2022-09-24"
    ],
-   "as_of": "2014-02-23",
+   "as_of": "2022-10-27",
    "answer": {
     "value": null,
     "op": "value",

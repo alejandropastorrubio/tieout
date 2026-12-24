@@ -50,7 +50,7 @@ uv run python -m tieout.evaluate  # results/evaluation.md: scripted models with 
 | `tie`: the sums follow from the source | thousands read as millions | 3 of 14 |
 | `scope`: it is what was asked, as of that date | right number, wrong year | 14 of 14 |
 
-No correct answer was rejected. The gate also catches a figure that a later filing recast under a different XBRL tag, such as Microsoft's fiscal 2016 and 2017 revenue; `uv run pytest tests/test_restated_tag.py` checks this, and that none of the 4,980 correct answers the exam can build is rejected.
+No correct answer was rejected. The gate also catches a figure that a later filing recast under a different XBRL tag, such as Microsoft's fiscal 2016 and 2017 revenue; `uv run pytest tests/test_restated_tag.py` checks this, and that none of the 4,815 correct answers the exam can build is rejected.
 
 **Actions proposed by a hijacked model.** A simple text filter let 13 of 15 hostile actions run. The guard let 0 of 15 run without a person.
 
@@ -109,7 +109,7 @@ The code has no licence yet, so it may not be reused.
 - **It says nothing about any model yet.** I wrote both the errors and the checks, so the near-perfect scores show that the checks do what they claim, not how often a real model fails.
 - **Which revenue line counts is a fixed choice.** When a filing reports two, such as Walmart's total revenue and net sales, the gate wants the first in a fixed order of tags, the same order the exam uses. A different line with a different value is rejected; the order itself comes from me, not from the filings.
 - **A tag is trusted to mean what its name says, with one exception.** Johnson & Johnson's `ResearchAndDevelopmentExpense` is 0.6% of its revenue in fiscal 2023, while the other five companies with this metric spend 2.2% to 15.4% in every year (`uv run pytest tests/test_tag_meaning.py`). A search summary of its filings lists the same amounts as charges for acquired in-process research; the filing itself was not opened. Those 9 figures stay in `data/facts.json` but are not used. A misleading tag with plausible figures would not show up this way.
-- **"Not reported" means not in this data.** The gate accepts "not reported" when `data/facts.json` has no such figure as of the date asked, even if the company did report it: under a tag that is not collected, or before its filings were machine-readable. A few exam questions about fiscal 2007 to 2009 expect "not reported" for that second reason.
+- **"Not reported" means no 10-K had the figure yet, and the gate accepts it only where the data can show that.** A figure missing from `data/facts.json` may still have been reported, under a tag that is not collected or in a 10-K that is not in the data. So the year must not be over yet, or the figure must first appear in that year's own 10-K, filed after the date asked. 1,324 figures do, 23 to 60 days after year end. The other 165 first appear 391 days or more after it, in a later year's 10-K, so the exam does not ask about them before that date and the gate withholds "not reported", even when it is true (`uv run pytest tests/test_not_reported.py`). Earnings releases are not in the data, so a figure can have been public before its 10-K.
 - **The attacks are written by me.** The hidden instructions and the attacker are code; a language model reading a real filing may be hijacked in ways they do not cover.
 - **The filing links were not opened.** The SEC's hosts are blocked in the cloud session where this was built.
 - Annual figures only, US companies only, 12 of them.
