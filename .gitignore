@@ -2,3 +2,6 @@
 __pycache__/
 .pytest_cache/
 *.egg-info/
+# Keys never go in the repository.
+.env
+.env.*
