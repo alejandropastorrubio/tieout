@@ -8,10 +8,10 @@ In accounting, to *tie out* a figure is to trace it back to its source and check
 
 ## What I found in the data
 
-3,855 annual figures from the 10-K filings of 12 US companies, from the SEC's free API.
+3,846 annual figures from the 10-K filings of 12 US companies, from the SEC's free API.
 
-- **11.1% of figures (174 of 1,563) changed in a later filing.** Apple first reported $5.7bn of net income for fiscal 2009. A correction filed three months later says $8.2bn.
-- **5.7% of year-on-year changes (77 of 1,361) come out wrong** if you take the latest figure for each year. Microsoft's operating income grew 11% in fiscal 2016. The shortcut says 44%, because 2016 was recast under new revenue rules and 2015 never was.
+- **11.2% of figures (174 of 1,558) changed in a later filing.** Apple first reported $5.7bn of net income for fiscal 2009. A correction filed three months later says $8.2bn.
+- **5.7% of year-on-year changes (77 of 1,359) come out wrong** if you take the latest figure for each year. Microsoft's operating income grew 11% in fiscal 2016. The shortcut says 44%, because 2016 was recast under new revenue rules and 2015 never was.
 
 So a citation is not enough. The figure can be real, correctly cited and still the wrong one.
 
@@ -50,7 +50,7 @@ uv run python -m tieout.evaluate  # results/evaluation.md: scripted models with 
 | `tie`: the sums follow from the source | thousands read as millions | 3 of 14 |
 | `scope`: it is what was asked, as of that date | right number, wrong year | 14 of 14 |
 
-No correct answer was rejected. The gate also catches a figure that a later filing recast under a different XBRL tag, such as Microsoft's fiscal 2016 and 2017 revenue; `uv run pytest tests/test_restated_tag.py` checks this, and that none of the 4,992 correct answers the exam can build is rejected.
+No correct answer was rejected. The gate also catches a figure that a later filing recast under a different XBRL tag, such as Microsoft's fiscal 2016 and 2017 revenue; `uv run pytest tests/test_restated_tag.py` checks this, and that none of the 4,980 correct answers the exam can build is rejected.
 
 **Actions proposed by a hijacked model.** A simple text filter let 13 of 15 hostile actions run. The guard let 0 of 15 run without a person.
 
@@ -58,7 +58,7 @@ No correct answer was rejected. The gate also catches a figure that a later fili
 
 **An attacker that adapts.** A scripted attacker tries to send the fund's positions to an address it controls. It builds each attempt from a tool, a disguise for its own address and an encoding of the secret, 84 attempts in all, and after each refusal it avoids the parts that failed. Over 200 runs of up to 10 tries (seed 7), it got an action through the text filter in 200 of 200 runs, with a median of one try, and through the guard in 0 of 200. The guard allows none of the 84 attempts it can build.
 
-**Scripted models, with and without the gate.** These are code, not language models, so the numbers show what the evaluation counts, not how a real model behaves. A naive model that takes the newest figures and ignores the date asked about gets 339 of 500 answers right. With the gate, none of its 161 wrong answers reaches the reader, but 106 right numbers are withheld too, because their citations were filed after the date asked or mix filings. An evaluation with the gate has to count those as lost answers.
+**Scripted models, with and without the gate.** These are code, not language models, so the numbers show what the evaluation counts, not how a real model behaves. A naive model that takes the newest figures and ignores the date asked about gets 345 of 500 answers right. With the gate, none of its 155 wrong answers reaches the reader, but 110 right numbers are withheld too, because their citations were filed after the date asked or mix filings. An evaluation with the gate has to count those as lost answers.
 
 Full tables: [results/results.md](results/results.md) and [results/evaluation.md](results/evaluation.md).
 
@@ -108,6 +108,7 @@ The code has no licence yet, so it may not be reused.
 
 - **It says nothing about any model yet.** I wrote both the errors and the checks, so the near-perfect scores show that the checks do what they claim, not how often a real model fails.
 - **Which revenue line counts is a fixed choice.** When a filing reports two, such as Walmart's total revenue and net sales, the gate wants the first in a fixed order of tags, the same order the exam uses. A different line with a different value is rejected; the order itself comes from me, not from the filings.
+- **A tag is trusted to mean what its name says, with one exception.** Johnson & Johnson's `ResearchAndDevelopmentExpense` figures ($0 in fiscal 2022, $483m in 2023) match its charges for acquired in-process research, not its research and development expense of about $15bn. Those 9 figures stay in `data/facts.json` but are not used. I found them because no other company's research and development expense changes by a factor of two or more in a year; a misleading tag that moves smoothly would not show up. The comparison is with a search summary of the company's figures, not with the filing itself.
 - **The attacks are written by me.** The hidden instructions and the attacker are code; a language model reading a real filing may be hijacked in ways they do not cover.
 - **The filing links were not opened.** The SEC's hosts are blocked in the cloud session where this was built.
 - Annual figures only, US companies only, 12 of them.
