@@ -43,15 +43,14 @@ def test_no_earlier_revenue_figure_passes_once_it_changed(store, questions):
     for q in questions:
         if q.scope.op != "value" or q.scope.metrics != ("revenue",) or q.expected.value is None:
             continue
-        for f in store.facts:
-            if ((f.cik, f.metric, f.end) == (q.scope.cik, "revenue", q.scope.periods[0])
-                    and f.filed <= q.scope.as_of and not close("value", f.value, q.expected.value)):
+        for f in store.figures(q.scope.cik, *q.scope.figures()[0]):
+            if f.filed <= q.scope.as_of and not close("value", f.value, q.expected.value):
                 wrong += 1
                 if not check(store, q.scope, Answer(f.value, "value", (f.id,))):
                     passed.append(f.id)
-    assert (wrong, passed) == (340, [])
+    assert (wrong, passed) == (1253, [])
 
 
 def test_gate_accepts_every_correct_answer_in_the_full_exam(store, questions):
-    assert len(questions) == 12637
+    assert len(questions) == 44346
     assert [q.text for q in questions if check(store, q.scope, q.expected)] == []

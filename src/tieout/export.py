@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from .exam import Question, build
-from .facts import COMPANIES, METRICS, Fact, Store
+from .facts import COMPANIES, METRICS, Fact, Store, span
 
 OUT = Path(__file__).resolve().parents[2] / "web" / "data.json"
 # The same data as a script, so web/index.html works when opened as a file:
@@ -22,13 +22,14 @@ def filing_link(f: Fact) -> str:
 
 
 def fact_row(f: Fact) -> dict:
-    return {"id": f.id, "metric": f.metric, "tag": f.tag, "start": f.start, "end": f.end, "value": f.value,
+    return {"id": f.id, "metric": f.metric, "tag": f.tag, "start": f.start, "end": f.end,
+            "span": span(f.start, f.end) if f.start else None, "value": f.value,
             "unit": "USD", "form": f.form, "accession": f.accn, "filed": f.filed, "link": filing_link(f)}
 
 
 def question_row(store: Store, i: int, q: Question) -> dict:
     return {"id": i, "kind": q.kind, "text": q.text, "company": COMPANIES[q.scope.cik], "cik": q.scope.cik,
-            "metrics": list(q.scope.metrics), "periods": list(q.scope.periods), "as_of": q.scope.as_of,
+            "metrics": list(q.scope.metrics), "periods": list(q.scope.periods), "span": q.scope.span, "as_of": q.scope.as_of,
             "answer": {"value": q.expected.value, "op": q.expected.op,
                        "facts": [fact_row(store.by_id[c]) for c in q.expected.cites]}}
 

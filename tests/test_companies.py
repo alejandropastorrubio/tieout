@@ -1,12 +1,12 @@
 """T29: the companies in the data, and the figures of theirs that are left out because they mislead."""
-import json
+from collections import Counter
 from fnmatch import fnmatchcase
 
 import pytest
 
 from tieout.exam import close
-from tieout.facts import COMPANIES, DATA, METRICS, MISLEADING_TAGS, WRONG_FIGURES, Fact, Store
-from tieout.fetch import annual_facts
+from tieout.facts import COMPANIES, METRICS, MISLEADING_TAGS, ROUNDED, WRONG_FIGURES, Store, read
+from tieout.fetch import company_facts
 
 CIK = {name: cik for cik, name in COMPANIES.items()}
 ANY_DAY = "9999-12-31"
@@ -14,7 +14,7 @@ ANY_DAY = "9999-12-31"
 
 @pytest.fixture(scope="module")
 def raw():
-    return Store([Fact(**row) for row in json.loads(DATA.read_text())])
+    return Store(read())
 
 
 @pytest.fixture(scope="module")
@@ -24,7 +24,7 @@ def store():
 
 def vintages(store):
     """Every reported value of each figure, oldest first."""
-    return [store.vintages(*k) for k in {(f.cik, f.tag, f.end) for f in store.facts}]
+    return [store.vintages(*k) for k in {(f.cik, f.tag, f.period) for f in store.facts}]
 
 
 def test_all_30_members_of_the_dow_are_there(store):
@@ -80,8 +80,10 @@ def test_every_figure_left_out_is_in_the_raw_data_and_not_in_the_store(raw, stor
     for pattern in WRONG_FIGURES:
         assert any(fnmatchcase(i, pattern) for i in raw.by_id), pattern
     left_out = [f for f in raw.facts if f.id not in store.by_id]
-    assert all((f.cik, f.tag) in MISLEADING_TAGS or any(fnmatchcase(f.id, p) for p in WRONG_FIGURES) for f in left_out)
-    assert (len(raw.facts), len(store.facts)) == (10302, 10117)
+    reasons = Counter("tag" if (f.cik, f.tag) in MISLEADING_TAGS else "figure" if any(fnmatchcase(f.id, p) for p in WRONG_FIGURES)
+                      else "rounded" if (f.cik, f.tag) in ROUNDED else "none" for f in left_out)
+    # docs/details.md quotes these numbers.
+    assert (len(raw.facts), len(store.facts), reasons) == (47177, 46348, {"tag": 680, "figure": 109, "rounded": 40})
 
 
 # In each case the newest filing says something else, and the answer would have been wrong.
@@ -116,8 +118,13 @@ def test_no_later_filing_only_rounds_a_figure(raw, store):
     def rounded(store):
         return {(COMPANIES[v[0].cik], v[0].metric) for v in vintages(store) for i, new in enumerate(v) for old in v[:i]
                 if not close("value", new.value, old.value) and new.value in (round(old.value, -8), round(old.value, -9))}
-    assert rounded(raw) == {("American Express", "total assets"), ("3M", "research and development expense")}
-    assert rounded(store) == set()
+    # Coca-Cola's changes are real: 1,963m and 2,037m for two quarters of 2017 make the 4,000m of the half year,
+    # and all three quarters of 2011 rose by 3m, one of them to 2,800m.
+    # Procter & Gamble's four quarters of fiscal 2017, one of them 2,900m, make its recast year.
+    real = {("Coca-Cola", "operating income"), ("Coca-Cola", "net income"), ("Procter & Gamble", "operating income")}
+    assert rounded(raw) == real | {("American Express", "total assets"), ("American Express", "shareholders' equity"),
+                                   ("IBM", "revenue"), ("3M", "research and development expense")}
+    assert rounded(store) == real
 
 
 def test_the_revenue_line_used_is_never_the_smaller_one(raw, store):
@@ -128,16 +135,17 @@ def test_the_revenue_line_used_is_never_the_smaller_one(raw, store):
         lines = {}
         for f in store.facts:
             if f.metric == "revenue":
-                lines.setdefault((f.cik, f.accn, f.end), {})[f.tag] = f.value
-        return {COMPANIES[cik] for (cik, _, _), found in lines.items()
+                lines.setdefault((f.cik, f.accn, f.period), {})[f.tag] = f.value
+        return {(COMPANIES[cik], period[:4]) for (cik, _, period), found in lines.items()
                 if (used := next(found[t] for t in tags if t in found)) < max(found.values())
                 and not close("value", used, max(found.values()))}
-    assert smaller(raw) == {"American Express", "Procter & Gamble"}
-    assert smaller(store) == set()
+    # Chevron's total of 2020 counts the losses of companies it owns in part, so it is below its sales.
+    assert smaller(store) == {("Chevron", "2020")}
+    assert {name for name, _ in smaller(raw) - smaller(store)} == {"American Express", "Procter & Gamble"}
 
 
 def test_a_row_without_a_first_day_is_not_a_year():
     # Goldman Sachs reports a loss for December 2008, between two fiscal years, with only its last day.
     row = {"end": "2008-12-31", "val": -780, "accn": "0000950123-11-020067", "form": "10-K", "filed": "2011-03-01"}
     payload = {"facts": {"us-gaap": {"NetIncomeLoss": {"units": {"USD": [row]}}}}}
-    assert annual_facts(886982, payload) == []
+    assert company_facts(886982, payload) == []

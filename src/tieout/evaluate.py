@@ -26,14 +26,13 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .exam import Answer, Question, build, is_correct
+from .exam import KINDS, Answer, Question, build, is_correct
 from .facts import Store
 from .gate import check
 from .model import Model, NaiveModel, ReplayModel, ScriptedModel, Unreadable, retrieve
 from .recording import costs, is_paid, verify
 
 OUT = Path(__file__).resolve().parents[2] / "results" / "evaluation.md"
-KINDS = ("lookup", "growth", "margin", "restated", "too early")
 
 
 @dataclass

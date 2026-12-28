@@ -3,7 +3,7 @@ from dataclasses import replace
 
 from tieout import exam
 from tieout.exam import build
-from tieout.facts import COMPANIES, METRICS, Store
+from tieout.facts import COMPANIES, METRICS, Store, span
 
 
 class CountedList(list):
@@ -21,9 +21,13 @@ def test_the_indexes_hold_what_a_search_of_every_fact_finds():
         assert store.company(cik) == [f for f in store.facts if f.cik == cik]
         for metric in METRICS:
             found = [f for f in store.facts if (f.cik, f.metric) == (cik, metric)]
-            assert store.periods(cik, metric) == sorted({f.end for f in found})
-            for end in store.periods(cik, metric):
-                assert store.figures(cik, metric, end) == [f for f in found if f.end == end]
+            for period in {f.period for f in found}:
+                assert store.figures(cik, metric, period) == [f for f in found if f.period == period]
+            ends = [store.periods(cik, metric, kind) for kind in ("year", "quarter")]
+            if METRICS[metric][1]:
+                assert sorted(sum(ends, [])) == sorted({f.end for f in found})  # each balance is one or the other
+            else:
+                assert ends == [sorted({f.end for f in found if span(f.start, f.end) == kind}) for kind in ("year", "quarter")]
 
 
 def test_what_is_not_in_the_data_gives_empty_lists():

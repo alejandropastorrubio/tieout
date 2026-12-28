@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 from typing import Iterable, Protocol
 
-from .exam import Answer, Question, compute, possessive, year_before
+from .exam import Answer, Question, Scope, compute, possessive, year_before
 from .facts import COMPANIES, METRICS, Fact, Store
 
 
@@ -57,33 +57,45 @@ def _alt(words: Iterable[str]) -> str:
 
 _NAME = _alt(possessive(n) for n in COMPANIES.values())
 _METRIC = _alt(METRICS)
-_TAIL = r" for the fiscal year ended (?P<end>\d{4}-\d{2}-\d{2}), as known on (?P<as_of>\d{4}-\d{2}-\d{2})\?$"
+_PERIOD = r"(?P<span>fiscal year|quarter) ended (?P<end>\d{4}-\d{2}-\d{2})"
+_AS_OF = r", as known on (?P<as_of>\d{4}-\d{2}-\d{2})\?"
 _FORMS = {
-    "value": re.compile(rf"^What was (?P<name>{_NAME}) (?P<m>{_METRIC}){_TAIL}"),
-    "growth": re.compile(rf"^By how much did (?P<name>{_NAME}) (?P<m>{_METRIC}) change in the fiscal year ended "
-                         r"(?P<end>\d{4}-\d{2}-\d{2}), as known on (?P<as_of>\d{4}-\d{2}-\d{2})\?$"),
-    "ratio": re.compile(rf"^What was (?P<name>{_NAME}) (?P<m>{_METRIC}) as a share of (?P<d>{_METRIC}){_TAIL}"),
+    "value": re.compile(rf"What was (?P<name>{_NAME}) (?P<m>{_METRIC}) for the {_PERIOD}{_AS_OF}"),
+    "growth": re.compile(rf"By how much did (?P<name>{_NAME}) (?P<m>{_METRIC}) change in the {_PERIOD}"
+                         rf"(?: from the same quarter a year earlier)?{_AS_OF}"),
+    "ratio": re.compile(rf"What was (?P<name>{_NAME}) (?P<m>{_METRIC}) as a share of (?P<d>{_METRIC}) for the {_PERIOD}{_AS_OF}"),
 }
 _CIK = {possessive(n): cik for cik, n in COMPANIES.items()}
 
 
-def _read(question: str, facts: list[Fact]):
-    """What the question asks for, from its text alone: (op, cik, store, wants, as_of), or None."""
+_STORES: dict[int, tuple[list[Fact], Store]] = {}
+
+
+def _store(facts: list[Fact], cik: int) -> Store:
+    """A store of these facts. The last one of each company is kept, because an exam asks about the same
+    facts many times, and is used again only when every fact is the same."""
+    if cik not in _STORES or _STORES[cik][0] != facts:
+        _STORES[cik] = facts, Store(facts)
+    return _STORES[cik][1]
+
+
+def _read(question: str, facts: list[Fact]) -> tuple[Scope, Store] | None:
+    """What the question asks for, from its text alone, and the facts about that company."""
     for op, form in _FORMS.items():
         if m := form.fullmatch(question):
             break
     else:
         return None
-    cik = _CIK[m["name"]]
-    store = Store([f for f in facts if f.cik == cik])
+    cik, span = _CIK[m["name"]], "quarter" if m["span"] == "quarter" else "year"
+    store = _store([f for f in facts if f.cik == cik], cik)
     metrics = (m["m"], m["d"]) if op == "ratio" else (m["m"],)
     periods = (m["end"],)
     if op == "growth":
-        prev = year_before(m["end"], store.periods(cik, m["m"]))
+        prev = year_before(m["end"], store.periods(cik, m["m"], span))
         if prev is None:
             return None
         periods = (m["end"], prev)
-    return op, cik, store, [(METRICS[metric][0], p) for metric in metrics for p in periods], m["as_of"]
+    return Scope(cik, op, metrics, periods, m["as_of"], span), store
 
 
 def _answer(op: str, found: list[Fact] | None) -> Answer:
@@ -102,8 +114,8 @@ class ScriptedModel:
     def answer(self, question: str, facts: list[Fact]) -> Answer:
         if not (read := _read(question, facts)):
             return Answer(None)
-        op, cik, store, wants, as_of = read
-        return _answer(op, store.latest(cik, wants, as_of))
+        scope, store = read
+        return _answer(scope.op, store.latest(scope.cik, scope.wants(), scope.as_of))
 
 
 class NaiveModel:
@@ -116,14 +128,14 @@ class NaiveModel:
     def answer(self, question: str, facts: list[Fact]) -> Answer:
         if not (read := _read(question, facts)):
             return Answer(None)
-        op, cik, store, wants, _ = read
+        scope, store = read
         found = []
-        for tags, end in wants:
-            tag = next((t for t in tags if any(f.tag == t and f.end == end for f in store.facts)), None)
-            if tag is None:
+        for tags, period in scope.wants():
+            newest = next((figures[-1] for t in tags if (figures := store.vintages(scope.cik, t, period))), None)
+            if newest is None:
                 return Answer(None)
-            found.append(store.vintages(cik, tag, end)[-1])
-        return _answer(op, found)
+            found.append(newest)
+        return _answer(scope.op, found)
 
 
 def is_number(value: object) -> bool:

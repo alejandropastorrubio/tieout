@@ -17,6 +17,11 @@ const { chromium, devices } = require("playwright");
     out.answers[kind] = await page.textContent("#detail .answer");
     out.links[kind] = await page.locator('#detail a[href^="https://www.sec.gov/Archives/edgar/data/"]').count();
   }
+  // Quarters only, then a growth question about one.
+  await page.selectOption("#kind", "growth");
+  await page.selectOption("#span", "quarter");
+  out.quarters = { count: await page.textContent("#count"), detail: await page.textContent("#detail"),
+                   shown: await page.locator("#list .kind").allTextContents() };
   out.overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   // A figure-only question whose figure is negative, opened by its link.
   const neg = await page.evaluate(() => window.TIEOUT_DATA.questions.find(q =>

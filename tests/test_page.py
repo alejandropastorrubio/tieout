@@ -33,6 +33,9 @@ def test_page_traces_each_answer_on_a_phone_offline():
     assert out["links"]["lookup"] == 1 and out["links"]["restated"] == 1
     assert out["links"]["growth"] == 2 and out["links"]["margin"] == 2
     assert out["answers"]["growth"].endswith("%") and out["answers"]["lookup"].startswith(("$", "-$"))
+    quarters = out["quarters"]
+    assert quarters["count"] == "50 of 500 questions" and all(k.endswith("growth · quarter") for k in quarters["shown"])
+    assert "from the same quarter a year earlier" in quarters["detail"] and "Same quarter a year earlier: " in quarters["detail"]
     neg = out["negative"]
     exact = f"-${-neg['value']:,}"
     assert neg["calc"] == f"{exact}, as reported" and neg["fact"] == f"Figure: {exact}"

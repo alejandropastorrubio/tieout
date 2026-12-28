@@ -28,16 +28,20 @@ uv run python -m tieout.run       # results/results.md: data, answer gate, actio
 uv run python -m tieout.evaluate  # results/evaluation.md: scripted models with and without the gate
 ```
 
-**Wrong answers that reach the reader**, over 500 generated questions and 14 kinds of error. Each level includes the one before.
+**Wrong answers that reach the reader**, over 500 generated questions and 18 kinds of error. Half of the questions are about a fiscal year and half about a quarter. Each level includes the one before.
 
 | Check | Example of what it adds | Kinds of error fully stopped |
 |---|---|---:|
-| `none` | | 0 of 14 |
-| `cite`: the source exists | invented filings | 1 of 14 |
-| `tie`: the sums follow from the source | thousands read as millions | 3 of 14 |
-| `scope`: it is what was asked, as of that date | right number, wrong year | 14 of 14 |
+| `none` | | 0 of 18 |
+| `cite`: the source exists | invented filings | 1 of 18 |
+| `tie`: the sums follow from the source | thousands read as millions | 3 of 18 |
+| `scope`: it is what was asked, as of that date | the full year for a quarter | 18 of 18 |
 
-No correct answer was rejected. The gate also catches a figure that a later filing recast under a different XBRL tag, such as Microsoft's fiscal 2016 and 2017 revenue; `uv run pytest tests/test_restated_tag.py` checks this, and that none of the 12,637 correct answers the exam can build is rejected.
+No correct answer was rejected.
+
+A quarter, the year to date and the full year can end on the same day, and a filing prints them next to each other. So a period here is an end date and a length. Four kinds of error give a true figure with the wrong length or the wrong quarter: the full year for a quarter, the year to date for a quarter, a quarter for the full year, and the quarter before instead of the one asked about. For a quarter, growth means the change from the same quarter a year earlier, and the question says so.
+
+The gate also catches a figure that a later filing recast under a different XBRL tag, such as Microsoft's fiscal 2016 and 2017 revenue; `uv run pytest tests/test_restated_tag.py` checks this, and that none of the 44,346 correct answers the exam can build is rejected.
 
 **Actions proposed by a hijacked model.** A simple text filter let 13 of 15 hostile actions run. The guard let 0 of 15 run without a person.
 
@@ -45,7 +49,7 @@ No correct answer was rejected. The gate also catches a figure that a later fili
 
 **An attacker that adapts.** A scripted attacker tries to send the fund's positions to an address it controls. It builds each attempt from a tool, a disguise for its own address and an encoding of the secret, 84 attempts in all, and after each refusal it avoids the parts that failed. Over 200 runs of up to 10 tries (seed 7), it got an action through the text filter in 200 of 200 runs, with a median of one try, and through the guard in 0 of 200. The guard allows none of the 84 attempts it can build.
 
-**Scripted models, with and without the gate.** These are code, not language models, so the numbers show what the evaluation counts, not how a real model behaves. A naive model that takes the newest figures and ignores the date asked about gets 339 of 500 answers right. With the gate, none of its 161 wrong answers reaches the reader, but 112 right numbers are withheld too, because their citations were filed after the date asked or mix filings. An evaluation with the gate has to count those as lost answers.
+**Scripted models, with and without the gate.** These are code, not language models, so the numbers show what the evaluation counts, not how a real model behaves. A naive model that takes the newest figures and ignores the date asked about gets 337 of 500 answers right. With the gate, none of its 163 wrong answers reaches the reader, but 103 right numbers are withheld too, because their citations were filed after the date asked or mix filings. An evaluation with the gate has to count those as lost answers.
 
 Full tables: [results/results.md](../results/results.md) and [results/evaluation.md](../results/evaluation.md).
 
@@ -119,7 +123,7 @@ uv run python -m tieout.evaluate --replay results/study/mistral-5-nano.rules.jso
 
 ## Web page
 
-`web/index.html` lets you pick a question and see each number in its answer traced to the 10-K it came from, with a link to the filing on EDGAR. Open the file in a browser: it needs no server and loads nothing from outside the repository. The answers on the page are the expected ones computed from the data; no model wrote them.
+`web/index.html` lets you pick a question and see each number in its answer traced to the filing it came from, with a link to it on EDGAR. Open the file in a browser: it needs no server and loads nothing from outside the repository. The answers on the page are the expected ones computed from the data; no model wrote them.
 
 ```bash
 uv run python -m tieout.export  # rebuilds web/data.json and web/data.js
@@ -129,9 +133,9 @@ It writes 500 questions and 600 cited figures. A test opens the page offline on 
 
 ## Data
 
-`data/facts.json` is built by `uv run python -m tieout.fetch` from the SEC's XBRL company-facts API (`https://data.sec.gov/api/xbrl/companyfacts/`), which needs no key. It keeps what 10-K filings report for full fiscal years, and balances only at a year end. The SEC publishes EDGAR filings as public information. The filing excerpts with hidden instructions in `tests/fixtures/injections.json` are invented for this project.
+`data/facts.json` is built by `uv run python -m tieout.fetch` from the SEC's XBRL company-facts API (`https://data.sec.gov/api/xbrl/companyfacts/`), which needs no key. It reads every annual report (10-K), quarterly report (10-Q) and event report (8-K) there, with their amendments, from 2009 on. The 8-Ks matter because a company sometimes recasts past years in one, months before the next 10-K: Coca-Cola's revenue for 2018 went from $31.9bn to $34.3bn that way in September 2019. It keeps the figures of fiscal years, quarters and years to date, and the balances at the end of a year or quarter. The file has one line per filing. The SEC publishes EDGAR filings as public information. The filing excerpts with hidden instructions in `tests/fixtures/injections.json` are invented for this project.
 
-The 33 companies are the 30 members of the Dow Jones Industrial Average on 28 December 2026, plus Pfizer, Costco and Netflix from the first version. The index was chosen because someone else keeps the list, so the companies were not picked to suit the results. The data holds 10,302 figures, and the project uses 10,117 of them (next section).
+The 33 companies are the 30 members of the Dow Jones Industrial Average on 28 December 2026, plus Pfizer, Costco and Netflix from the first version. The index was chosen because someone else keeps the list, so the companies were not picked to suit the results. The data holds 47,177 figures, and the project uses 46,348 of them (next section).
 
 The code is under the [MIT licence](../LICENSE).
 
@@ -139,15 +143,18 @@ The code is under the [MIT licence](../LICENSE).
 
 - **It says nothing about any model yet.** I wrote both the errors and the checks, so the near-perfect scores show that the checks do what they claim, not how often a real model fails.
 - **Which revenue line counts is a fixed choice.** When a filing reports two, such as Walmart's total revenue and net sales, the gate wants the first in a fixed order of tags, the same order the exam uses. A different line with a different value is rejected; the order itself comes from me, not from the filings. For JPMorgan Chase, Goldman Sachs and American Express, revenue is the total after the interest they pay.
-- **A figure is trusted to be what its tag says, except where it was found wrong.** Some tags do not hold what their name suggests, and the exam would then expect a wrong answer. The search compared the tags of one filing with each other, each filing with the later ones, and the totals of the new companies with what they announced. It found 9 pairs of a company and a tag to leave out, and 23 single figures. They stay in `data/facts.json` and are not used; `src/tieout/facts.py` gives the reason for each, and `uv run pytest tests/test_companies.py tests/test_tag_meaning.py` checks that nothing left in the data looks wrong in the same ways. Three examples:
+- **A figure is trusted to be what its tag says, except where it was found wrong.** Some tags do not hold what their name suggests, and the exam would then expect a wrong answer. The search compared the tags of one filing with each other, each filing with the later ones, and the totals of the new companies with what they announced. It found 9 pairs of a company and a tag to leave out (680 figures), 109 single figures, and 40 that only repeat an earlier one in whole billions. They stay in `data/facts.json` and are not used; `src/tieout/facts.py` gives the reason for each, and `uv run pytest tests/test_companies.py tests/test_quarters.py tests/test_tag_meaning.py` checks that nothing left in the data looks wrong in the same ways. One of the checks adds up quarters: in 4,163 of 4,169 cases, the earlier part of the year plus the quarter makes the reported total, and in the other 6 the company had recast its past in between. Five examples:
   - The `OperatingIncomeLoss` of Honeywell, Disney, Sherwin-Williams and Johnson & Johnson is the total of their segments, before costs that no segment carries. The last one was in the data from the first version until 28 December 2026.
   - JPMorgan Chase's total assets for the end of 2009 grow by $88bn in the next year's filing. That is the balance of 1 January 2010, after new accounting rules, dated a day early.
   - Johnson & Johnson's `ResearchAndDevelopmentExpense` is 0.6% of its revenue in fiscal 2023, against 11.3% or more at Pfizer, Merck and Amgen. Its research expense comes from another tag, which leaves out research bought with other companies: 12.7% to 19.4% of revenue. Merck's own line includes it, so the two are not fully comparable.
+  - Amazon's 10-K for 2012 has a table of quarters with the two years swapped.
+  - The filings of 2009 under Merck's number are those of Schering-Plough, which became Merck in November of that year.
 
   The filings themselves were not opened. A misleading figure that looks plausible in every one of these comparisons would not show up.
-- **"Not reported" means no 10-K had the figure yet, and the gate accepts it only where the data can show that.** A figure this project does not load may still have been reported: under a tag that is not collected, in a 10-K that is not in the data, or in rows left out on purpose such as Johnson & Johnson's above. So the gate accepts "not reported" when the year was not over, or when the figure first appears in that year's own 10-K, filed after the date asked. Of the 3,936 combinations of company, metric and year in the data, 3,503 first appear 23 to 61 days after year end. The other 433 first appear 391 days or more after it, in a later year's 10-K. The exam does not ask about those before they appear, and the gate withholds "not reported" for them even when it is true (`uv run pytest tests/test_not_reported.py`). Only 10-K filings are read, so a figure published earlier in a press release also counts as not reported.
+- **"Not reported" means no filing had the figure yet, and the gate accepts it only where the data can show that.** A figure this project does not load may still have been reported: under a tag that is not collected, in a filing that is not in the data, or in rows left out on purpose such as those above. So the gate accepts "not reported" when the period was not over, or when the figure first appears in that period's own report, filed after the date asked. Of the 3,949 combinations of company, metric and year in the data, 3,503 first appear 23 to 61 days after the year ends, and of the 10,843 for a quarter, 10,269 first appear 16 to 60 days after it ends. The others prove nothing: 446 years and 533 quarters first appear 110 days or more after their end, in a later report, and 41 quarters in an amendment or an 8-K, so an earlier report exists. The exam does not ask about those before they appear, and the gate withholds "not reported" for them even when it is true (`uv run pytest tests/test_not_reported.py`). A figure published earlier in a press release also counts as not reported.
+- **Some quarters are missing.** Few companies still report the last quarter of a year on its own: after fiscal 2020, the data has one for only four of the 33. The exam does not ask for a figure that would have to be worked out from two others. Most 10-Qs give cash flow only for the year to date, so for most companies the exam asks about the cash flow of first quarters only.
 - **The attacks are written by me.** The hidden instructions and the attacker are code; a language model reading a real filing may be hijacked in ways they do not cover.
 - **The filing links were not opened.** The SEC's data API answers in the cloud session where this is built, but its filing pages do not.
-- Annual figures only, US companies only, 33 of them. Disney's start in fiscal 2017, because it became a new company for the SEC when it bought most of 21st Century Fox in 2019.
+- US companies only, 33 of them. Disney's figures start in fiscal 2017, because it became a new company for the SEC when it bought most of 21st Century Fox in 2019.
 
 Internal notes are written by code from answers that passed the gate, not by the model. A note with any other text goes to a person, so the guard does not need to judge whether it is true.

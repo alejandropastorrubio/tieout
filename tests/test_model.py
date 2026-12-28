@@ -96,3 +96,13 @@ def test_load_rejects_a_line_it_cannot_score(tmp_path, line, message):
     path.write_text(json.dumps(ROW) + "\n" + line + "\n")
     with pytest.raises(ValueError, match=message):
         ReplayModel.load(path)
+
+
+def test_a_scripted_model_does_not_remember_facts_it_is_no_longer_given():
+    store = Store.load()
+    question = "What was Apple's net income for the fiscal year ended 2009-09-26, as known on 2026-11-03?"
+    facts, model = store.company(320193), ScriptedModel()
+    now = model.answer(question, facts)
+    before = model.answer(question, [f for f in facts if f.filed < "2010-01-01"])
+    assert (before.value, now.value) == (5704e6, 8235e6)
+    assert model.answer(question, []) == Answer(None) and model.answer(question, facts) == now
