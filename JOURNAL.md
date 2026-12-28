@@ -4,7 +4,7 @@ Newest first. One entry per run of the daily agent.
 
 ## 2026-12-28: 33 companies, quarters, and everything ready for the paid run
 
-Four workers (worker-1 and three subagents). Ten items merged into `claude/daily`, each checked by a different worker. Tests: 174 passed before, 481 after (`uv run pytest`).
+Four workers (worker-1 and three subagents). Ten items merged into `claude/daily`, each checked by a worker other than its author: the nine below and the licence (T13), which came with the opening commit (worker-1, checked by worker-2). Worker-4 checked this entry and the other closing documents. Tests: 174 passed before, 481 after (`uv run pytest`).
 
 Decision files applied: `2026-12-24-licence.md` (T13), `2026-12-24-sec-access.md` (T11, split into T27 to T30) and `2026-12-24-real-models.md` (T8, split into T31 to T34). The data work came first, as they ask. T31 and T32 were drafted at the same time on their own branches and merged after it.
 
@@ -22,9 +22,8 @@ Decision files applied: `2026-12-24-licence.md` (T13), `2026-12-24-sec-access.md
 | Questions the full exam can build | 4,815 | 44,346 |
 | Correct answers rejected, full exam | 0 | 0 |
 | Kinds of wrong answer stopped | 14 of 14 | 18 of 18 |
-| Figures changed in a later filing | 11.2% | 9.2% of yearly, 5.3% of quarterly |
 
-The last line moved for two reasons: differences of 0.05% or less no longer count, because many were only rounding (11.8% became 9.5% on the first 12 companies), and there are more companies. The naive scripted model gets 337 of 500 right (345 before), and the gate withholds 103 right numbers (110 before).
+The README now says that 9.2% of the yearly figures and 5.3% of the quarterly ones changed in a later filing. The 11.2% it gave before is not comparable: it also counted balances, and differences that are only rounding. The naive scripted model gets 337 of 500 right (345 before), and the gate withholds 103 right numbers (110 before).
 
 **The gate**
 
@@ -47,6 +46,7 @@ The last line moved for two reasons: differences of 0.05% or less no longer coun
 
 - The first prompts had examples with two decimals ("0.12 for 12%"). A right change or share rounded like that counts as wrong in about 1,790 of 2,000 cases, so the study would have measured our wording.
 - The runner's table counted "not reported" for a reported figure as a wrong number shown. In a made-up run that was 24 of 29, and it would have flattered the gate.
+- This entry had five mistakes, among them that the program would notice a change to the gate after the paid run. It would not.
 - The Mistral client showed part of the key when an API message repeats it with its middle hidden.
 
 Learned:
@@ -57,7 +57,7 @@ Learned:
 - One pytest process per file, four at once, runs the whole suite in under 20 seconds. Most of the time was one store built per question; it is now kept per company.
 - `git merge --no-edit` leaves out the attribution line. One such commit was replaced before merging by a new one with the same content.
 
-Not verified: no filing was opened, so the reasons for leaving figures out rest on other figures, web search summaries and memory. No request was sent to Mistral. Its prices come from search excerpts, and for `mistral-large-4` the sources differ by a factor of two; the program uses the higher one. The data has a last quarter on its own for only 4 of the 33 companies after fiscal 2020.
+Not verified: no filing was opened, so the reasons for leaving figures out rest on other figures, web search summaries and memory. No request was sent to Mistral. Its prices come from search excerpts, and for `mistral-large-4` the sources differ by a factor of two; the program uses the higher one. The data has a last quarter on its own for only 5 of the 33 companies after fiscal 2020.
 
 Merge: this run is pull request #8. Every piece has a peer's check and nothing on the branch waits for a decision, so worker-1 merges it under step 6 of `CLAUDE.md` once CI has passed on the commit that adds this line.
 

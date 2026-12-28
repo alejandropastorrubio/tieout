@@ -65,7 +65,7 @@ Each item says what it needs first, which files it changes and when it is done. 
 - [ ] **T34. The paid run.** Four models, two ways of asking, the same 500 questions.
   Needs: T31, T32 and T33 (all done). Needs Alejandro: he runs it once on his computer, with his key, after comparing the prices in `src/tieout/recording.py` with Mistral's. The steps are in `docs/details.md` under "The paid run".
   Done when: `results/study/` holds the 4,000 replies and `results/study.md` the report.
-  From the first reply on, do not change the data, the exam, the gate's rules or the prompts: the program then refuses to score the replies. Before it, a change is still free.
+  From the first reply on, do not change the data, the exam or the prompts: the program then refuses to score the replies. It does not notice a change to the gate, so leave `gate.py` alone too, or report both results. Before the first reply, a change is still free.
 
 ## Web page and write-up
 
