@@ -70,6 +70,11 @@ class Store:
     def __init__(self, facts: list[Fact]):
         self.facts = facts
         self.by_id = {f.id: f for f in facts}
+        self._companies: dict[int, list[Fact]] = {}
+        self._figures: dict[tuple[int, str], dict[str, list[Fact]]] = {}
+        for f in facts:
+            self._companies.setdefault(f.cik, []).append(f)
+            self._figures.setdefault((f.cik, f.metric), {}).setdefault(f.end, []).append(f)
         self._filings: dict[int, dict[str, dict[tuple[str, str], Fact]]] = {}
         for f in sorted(facts, key=lambda f: (f.filed, f.accn), reverse=True):
             self._filings.setdefault(f.cik, {}).setdefault(f.accn, {})[f.tag, f.end] = f
@@ -116,8 +121,16 @@ class Store:
         """Every filing that reported this figure, oldest first."""
         return [f[tag, end] for f in reversed(self._filings.get(cik, {}).values()) if (tag, end) in f]
 
+    def company(self, cik: int) -> list[Fact]:
+        """Every figure of one company, in the order of `facts`."""
+        return list(self._companies.get(cik, []))
+
+    def figures(self, cik: int, metric: str, end: str) -> list[Fact]:
+        """Every figure of a metric for one period, from any filing and tag, in the order of `facts`."""
+        return list(self._figures.get((cik, metric), {}).get(end, []))
+
     def periods(self, cik: int, metric: str) -> list[str]:
-        return sorted({f.end for f in self.facts if f.cik == cik and f.metric == metric})
+        return sorted(self._figures.get((cik, metric), {}))
 
 
 def is_full_year(start: str, end: str) -> bool:

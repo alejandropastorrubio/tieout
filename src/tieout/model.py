@@ -38,7 +38,7 @@ def retrieve(store: Store, q: Question) -> list[Fact]:
     The harness knows the company; the model must still pick the metric, the
     period, the filing and the date for itself.
     """
-    return [f for f in store.facts if f.cik == q.scope.cik]
+    return store.company(q.scope.cik)
 
 
 def ask(model: Model, store: Store, questions: Iterable[Question]) -> list[Answer]:
