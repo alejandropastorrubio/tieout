@@ -81,7 +81,7 @@ def test_every_figure_left_out_is_in_the_raw_data_and_not_in_the_store(raw, stor
         assert any(fnmatchcase(i, pattern) for i in raw.by_id), pattern
     left_out = [f for f in raw.facts if f.id not in store.by_id]
     assert all((f.cik, f.tag) in MISLEADING_TAGS or any(fnmatchcase(f.id, p) for p in WRONG_FIGURES) for f in left_out)
-    assert (len(raw.facts), len(store.facts)) == (10302, 10129)
+    assert (len(raw.facts), len(store.facts)) == (10302, 10117)
 
 
 # In each case the newest filing says something else, and the answer would have been wrong.
@@ -105,8 +105,8 @@ def test_goldman_sachs_has_one_fiscal_2008(store):
     assert [p for p in store.periods(CIK["Goldman Sachs"], "net income") if p.startswith("2008")] == ["2008-11-28"]
 
 
-@pytest.mark.parametrize("name", ["American Express", "Disney", "Goldman Sachs", "Honeywell", "JPMorgan Chase",
-                                  "Sherwin-Williams", "Travelers"])
+@pytest.mark.parametrize("name", ["American Express", "Disney", "Goldman Sachs", "Honeywell", "Johnson & Johnson",
+                                  "JPMorgan Chase", "Sherwin-Williams", "Travelers"])
 def test_a_company_without_a_true_operating_income_has_none(store, name):
     assert store.periods(CIK[name], "operating income") == []
 

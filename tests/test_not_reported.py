@@ -42,8 +42,8 @@ def test_the_cut_off_sits_in_a_gap_in_the_data(first_filed):
     delays = [days(end, filed) for (_, _, end), filed in first_filed.items()]
     own = [d for d in delays if d <= OWN_REPORT_DAYS]
     late = [d for d in delays if d > OWN_REPORT_DAYS]
-    assert (len(own), min(own), max(own)) == (3507, 23, 61)
-    assert (len(late), min(late)) == (435, 391)
+    assert (len(own), min(own), max(own)) == (3503, 23, 61)
+    assert (len(late), min(late)) == (433, 391)
 
 
 def test_a_late_first_filing_is_a_later_years_report(store, first_filed):

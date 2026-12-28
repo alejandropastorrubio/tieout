@@ -57,6 +57,9 @@ MISLEADING_TAGS = {
     (200406, "ResearchAndDevelopmentExpense"):
         "Johnson & Johnson: research bought with other companies, 0% to 2.1% of revenue. Its own research "
         "expense, 12.7% to 19.4% of revenue, is under the metric's second tag",
+    (200406, "OperatingIncomeLoss"):
+        "Johnson & Johnson: the total of its segments, before costs they do not carry. It is above income "
+        "before tax every year, by 827m in fiscal 2009",
     (66740, "ResearchAndDevelopmentExpense"):
         "3M: only a part of the line in its income statement, which also has related expenses. That line "
         "was 1,390m for nine months of 2019, and the tag says 1,253m for the whole year",

@@ -65,8 +65,8 @@ def test_its_research_expense_comes_from_the_tag_without_acquired_research(end, 
 
 def test_loaded_figures_leave_it_out(raw):
     store = Store.load()
-    dropped = [f for f in raw.facts if f.cik == JNJ and f.id not in store.by_id]
-    assert len(dropped) == 9 and {f.metric for f in dropped} == {RND}
+    dropped = [f for f in raw.facts if f.cik == JNJ and f.metric == RND and f.id not in store.by_id]
+    assert len(dropped) == 9 and {f.tag for f in dropped} == {"ResearchAndDevelopmentExpense"}
     assert all(f.value for f in store.facts)
 
 

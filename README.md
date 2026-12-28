@@ -10,7 +10,7 @@ Ask an AI how much a company earned and it answers with confidence. The number c
 
 A real example: Apple first reported a net income of $5.7bn for fiscal 2009. Three months later, a correction said $8.2bn. Both numbers are in official filings. Which one is right depends on the date you ask about.
 
-This is common. In the filings of 33 large US companies, **7.8% of the figures (321 of 4,096) changed in a later filing**, without counting differences of 0.05% or less.
+This is common. In the filings of 33 large US companies, **7.8% of the figures (321 of 4,090) changed in a later filing**, without counting differences of 0.05% or less.
 
 ## What it does
 
