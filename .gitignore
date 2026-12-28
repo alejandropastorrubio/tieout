@@ -5,3 +5,6 @@ __pycache__/
 # Keys never go in the repository.
 .env
 .env.*
+# What a paid run has spent so far, and the lock that keeps a second one out. The recordings are kept.
+results/study/spending.jsonl
+results/study/run.lock

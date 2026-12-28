@@ -10,7 +10,8 @@ returns an `Answer`. It never sees `Question.scope` or `Question.expected`.
   period, as a careless analyst would, so an evaluation has mistakes to count.
 * `ReplayModel` replays answers recorded earlier, one JSON object per line with
   `question`, `value`, `op` and `cites`, so a run of a paid model can be checked
-  again offline.
+  again offline. A line can also have a `failure`, for a reply that could not be
+  read; replaying it raises `Unreadable`, as the model did.
 
 Record the scripted model's answers and replay them:
 
@@ -24,12 +25,16 @@ import sys
 from pathlib import Path
 from typing import Iterable, Protocol
 
-from .exam import Answer, Question, compute, possessive, year_before
+from .exam import Answer, Question, Scope, compute, possessive, year_before
 from .facts import COMPANIES, METRICS, Fact, Store
 
 
 class Model(Protocol):
     def answer(self, question: str, facts: list[Fact]) -> Answer: ...
+
+
+class Unreadable(ValueError):
+    """The model replied, but there is no answer to read in it. Not a wrong number and not a refusal."""
 
 
 def retrieve(store: Store, q: Question) -> list[Fact]:
@@ -38,7 +43,7 @@ def retrieve(store: Store, q: Question) -> list[Fact]:
     The harness knows the company; the model must still pick the metric, the
     period, the filing and the date for itself.
     """
-    return [f for f in store.facts if f.cik == q.scope.cik]
+    return store.company(q.scope.cik)
 
 
 def ask(model: Model, store: Store, questions: Iterable[Question]) -> list[Answer]:
@@ -52,33 +57,45 @@ def _alt(words: Iterable[str]) -> str:
 
 _NAME = _alt(possessive(n) for n in COMPANIES.values())
 _METRIC = _alt(METRICS)
-_TAIL = r" for the fiscal year ended (?P<end>\d{4}-\d{2}-\d{2}), as known on (?P<as_of>\d{4}-\d{2}-\d{2})\?$"
+_PERIOD = r"(?P<span>fiscal year|quarter) ended (?P<end>\d{4}-\d{2}-\d{2})"
+_AS_OF = r", as known on (?P<as_of>\d{4}-\d{2}-\d{2})\?"
 _FORMS = {
-    "value": re.compile(rf"^What was (?P<name>{_NAME}) (?P<m>{_METRIC}){_TAIL}"),
-    "growth": re.compile(rf"^By how much did (?P<name>{_NAME}) (?P<m>{_METRIC}) change in the fiscal year ended "
-                         r"(?P<end>\d{4}-\d{2}-\d{2}), as known on (?P<as_of>\d{4}-\d{2}-\d{2})\?$"),
-    "ratio": re.compile(rf"^What was (?P<name>{_NAME}) (?P<m>{_METRIC}) as a share of (?P<d>{_METRIC}){_TAIL}"),
+    "value": re.compile(rf"What was (?P<name>{_NAME}) (?P<m>{_METRIC}) for the {_PERIOD}{_AS_OF}"),
+    "growth": re.compile(rf"By how much did (?P<name>{_NAME}) (?P<m>{_METRIC}) change in the {_PERIOD}"
+                         rf"(?: from the same quarter a year earlier)?{_AS_OF}"),
+    "ratio": re.compile(rf"What was (?P<name>{_NAME}) (?P<m>{_METRIC}) as a share of (?P<d>{_METRIC}) for the {_PERIOD}{_AS_OF}"),
 }
 _CIK = {possessive(n): cik for cik, n in COMPANIES.items()}
 
 
-def _read(question: str, facts: list[Fact]):
-    """What the question asks for, from its text alone: (op, cik, store, wants, as_of), or None."""
+_STORES: dict[int, tuple[list[Fact], Store]] = {}
+
+
+def _store(facts: list[Fact], cik: int) -> Store:
+    """A store of these facts. The last one of each company is kept, because an exam asks about the same
+    facts many times, and is used again only when every fact is the same."""
+    if cik not in _STORES or _STORES[cik][0] != facts:
+        _STORES[cik] = facts, Store(facts)
+    return _STORES[cik][1]
+
+
+def _read(question: str, facts: list[Fact]) -> tuple[Scope, Store] | None:
+    """What the question asks for, from its text alone, and the facts about that company."""
     for op, form in _FORMS.items():
         if m := form.fullmatch(question):
             break
     else:
         return None
-    cik = _CIK[m["name"]]
-    store = Store([f for f in facts if f.cik == cik])
+    cik, span = _CIK[m["name"]], "quarter" if m["span"] == "quarter" else "year"
+    store = _store([f for f in facts if f.cik == cik], cik)
     metrics = (m["m"], m["d"]) if op == "ratio" else (m["m"],)
     periods = (m["end"],)
     if op == "growth":
-        prev = year_before(m["end"], store.periods(cik, m["m"]))
+        prev = year_before(m["end"], store.periods(cik, m["m"], span))
         if prev is None:
             return None
         periods = (m["end"], prev)
-    return op, cik, store, [(METRICS[metric][0], p) for metric in metrics for p in periods], m["as_of"]
+    return Scope(cik, op, metrics, periods, m["as_of"], span), store
 
 
 def _answer(op: str, found: list[Fact] | None) -> Answer:
@@ -97,8 +114,8 @@ class ScriptedModel:
     def answer(self, question: str, facts: list[Fact]) -> Answer:
         if not (read := _read(question, facts)):
             return Answer(None)
-        op, cik, store, wants, as_of = read
-        return _answer(op, store.latest(cik, wants, as_of))
+        scope, store = read
+        return _answer(scope.op, store.latest(scope.cik, scope.wants(), scope.as_of))
 
 
 class NaiveModel:
@@ -111,17 +128,17 @@ class NaiveModel:
     def answer(self, question: str, facts: list[Fact]) -> Answer:
         if not (read := _read(question, facts)):
             return Answer(None)
-        op, cik, store, wants, _ = read
+        scope, store = read
         found = []
-        for tags, end in wants:
-            tag = next((t for t in tags if any(f.tag == t and f.end == end for f in store.facts)), None)
-            if tag is None:
+        for tags, period in scope.wants():
+            newest = next((figures[-1] for t in tags if (figures := store.vintages(scope.cik, t, period))), None)
+            if newest is None:
                 return Answer(None)
-            found.append(store.vintages(cik, tag, end)[-1])
-        return _answer(op, found)
+            found.append(newest)
+        return _answer(scope.op, found)
 
 
-def _is_number(value: object) -> bool:
+def is_number(value: object) -> bool:
     """True for a finite number. JSON as Python reads it also allows true, NaN, Infinity and integers no float can hold."""
     return type(value) in (int, float) and abs(value) <= sys.float_info.max
 
@@ -129,14 +146,20 @@ def _is_number(value: object) -> bool:
 class ReplayModel:
     """Gives back recorded answers. A question that was not recorded is an error, not a guess."""
 
-    def __init__(self, answers: dict[str, Answer]):
-        self.answers = answers
+    def __init__(self, answers: dict[str, Answer | None], rows: dict[str, dict] | None = None):
+        self.answers = answers  # None for a reply that could not be read, which is not Answer(None)
+        self.rows = rows or {}  # each line as it was recorded, by question
 
     @classmethod
     def load(cls, path: Path) -> "ReplayModel":
         """Reads a recording. A line that could not be scored as it stands is a ValueError that names the line."""
-        answers: dict[str, Answer] = {}
-        for n, line in enumerate(Path(path).read_text().splitlines(), 1):
+        return cls.read(Path(path).read_text())
+
+    @classmethod
+    def read(cls, text: str) -> "ReplayModel":
+        answers: dict[str, Answer | None] = {}
+        rows: dict[str, dict] = {}
+        for n, line in enumerate(text.splitlines(), 1):
             if not line.strip():
                 continue
             try:
@@ -148,15 +171,22 @@ class ReplayModel:
                 raise ValueError(f"line {n}: the question must be a string")
             if question in answers:
                 raise ValueError(f"line {n} records a question a second time: {question}")
-            if value is not None and not _is_number(value):
+            if value is not None and not is_number(value):
                 raise ValueError(f"line {n}: the value must be a number or null: {question}")
             if not isinstance(cites, list) or not all(isinstance(c, str) for c in cites):
                 raise ValueError(f"line {n}: cites must be a list of strings: {question}")
-            answers[question] = Answer(value, op, tuple(cites))
-        return cls(answers)
+            failure = row.get("failure")
+            if failure is not None and (not isinstance(failure, str) or not failure or value is not None):
+                raise ValueError(f"line {n}: a failure must be a text, on a line with no value: {question}")
+            answers[question] = None if failure else Answer(value, op, tuple(cites))
+            rows[question] = row
+        return cls(answers, rows)
 
     def answer(self, question: str, facts: list[Fact]) -> Answer:
-        return self.answers[question]
+        answer = self.answers[question]
+        if answer is None:
+            raise Unreadable(self.rows[question]["failure"])
+        return answer
 
 
 def record(questions: Iterable[Question], answers: Iterable[Answer], path: Path) -> None:

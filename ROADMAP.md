@@ -40,7 +40,7 @@ Each item says what it needs first, which files it changes and when it is done. 
 - [x] **T25. "Not reported" only when the data can show it.** Some "too early" questions expected "not reported" for a figure the company had already published, because the first filing we hold is a later year's 10-K.
   Needs: T23. Files: `src/tieout/exam.py`, `src/tieout/gate.py`, `tests/test_not_reported.py`, regenerated results and page data.
   Done when: the exam asks no such question, the gate says it cannot check such an answer, and no correct answer is rejected over the full exam.
-- [ ] **T26. Balances that are not at a year end.** Two inventory figures, of Caterpillar and Pfizer, are dated 2018-01-01, one day after year end. After T25 the full exam still asks 2 questions about that "fiscal year"; none is in the sampled 500.
+- [x] **T26. Balances that are not at a year end.** Two inventory figures, of Caterpillar and Pfizer, are dated 2018-01-01, one day after year end. After T25 the full exam still asks 2 questions about that "fiscal year"; none is in the sampled 500.
   Needs: T25. Files: `src/tieout/facts.py`, a new test file, regenerated results and page data if they change.
   Done when: no period in the store is less than 357 days after another period of the same company and metric, and a test holds it.
 
@@ -52,8 +52,20 @@ Each item says what it needs first, which files it changes and when it is done. 
 - [x] **T7. Evaluation.** Accuracy with and without the gate, and refusals, for any model.
   Needs: T6. Files: `src/tieout/evaluate.py`.
   Done when: one command writes the table for the scripted model, labelled as scripted and not as a result about real models.
-- [ ] **T8. Real models.** Accuracy, cost and refusals, with and without the gate.
-  Needs: T7 (done). Needs Alejandro: an API key in an environment variable and a budget.
+- [ ] **T8. Real models.** Accuracy, cost and refusals of four Mistral models, with and without the gate. The study is fixed in `docs/decisions/2026-12-24-real-models.md`. Split into T31, T32, T33 and T34, and done when they are. The data work (T27 to T30) comes first, because it changes the exam and a recording stops being valid when the exam changes.
+- [x] **T31. Mistral model.** A model behind the interface in `model.py` that calls Mistral's API with the standard library. The key comes only from `MISTRAL_API_KEY`.
+  Needs: T29 and T30. Files: `src/tieout/mistral.py`, `tests/test_mistral.py`.
+  Done when: with made-up replies and no network, it asks for JSON, reports a cut or unreadable reply as its own kind of failure and not as a wrong number, retries when the API is busy, keeps the exact model name the API returns, and a test with a fake key finds it in no output, error or recording.
+- [x] **T32. Runner for the paid run.** Records each answer as it arrives and can continue after a stop.
+  Needs: T31. Files: `src/tieout/study.py`, `src/tieout/evaluate.py`, new test files.
+  Done when: it prints the expected cost before it starts, stops at a spending limit, runs 10 questions first, continues a stopped run without asking a question twice, and the table for a recording also shows unreadable replies and cost. No test touches the network.
+- [x] **T33. Two ways of asking.** One text explains the rules on dates and filings; the other asks as an analyst would, without them.
+  Needs: T29 and T30. Files: `src/tieout/prompts.py`, `tests/test_prompts.py`.
+  Done when: both texts are written, a peer has checked them against the gate's rules, and a test fails if either changes.
+- [ ] **T34. The paid run.** Four models, two ways of asking, the same 500 questions.
+  Needs: T31, T32 and T33 (all done). Needs Alejandro: he runs it once on his computer, with his key, after comparing the prices in `src/tieout/recording.py` with Mistral's. The steps are in `docs/details.md` under "The paid run".
+  Done when: `results/study/` holds the 4,000 replies and `results/study.md` the report.
+  From the first reply on, do not change the data, the exam or the prompts: the program then refuses to score the replies. It does not notice a change to the gate, so leave `gate.py` alone too, or report both results. Before the first reply, a change is still free.
 
 ## Web page and write-up
 
@@ -84,10 +96,23 @@ Each item says what it needs first, which files it changes and when it is done. 
 - [x] **T24. One decimal in the evaluation table.** One wrong answer in 500 printed as "1 (0%)".
   Needs: T20. Files: `src/tieout/evaluate.py`, `tests/test_evaluate.py`, `results/evaluation.md`.
   Done when: it prints as "1 (0.2%)".
-- [ ] **T11. More data.** More companies and quarterly figures, if the results still hold.
-  Needs: T5 and T7 (both done). Needs Alejandro: www.sec.gov and data.sec.gov are blocked by the cloud environment's network settings (proxy 403), so the data cannot be rebuilt in a scheduled run. Allow those hosts, or run `uv run python -m tieout.fetch` locally. Files: `src/tieout/fetch.py`, `src/tieout/facts.py`, `data/facts.json`.
-  Look for the tag that holds Johnson & Johnson's total research and development expense (see T23), and run `tests/test_tag_meaning.py` on every new company.
-  Done when: the results are regenerated and any change in them is explained in the journal.
+- [x] **T11. More data.** More companies and quarterly figures, if the results still hold. Split into T27, T28, T29 and T30, and done when they are. `docs/decisions/2026-12-24-sec-access.md` sets the order. `data.sec.gov` answers in scheduled runs; `www.sec.gov` still returns 403.
+- [x] **T35. Rounding in the gate.** The gate compared a figure with later filings exactly, not within the exam's 0.05%, so it withheld right numbers that a later filing repeats rounded to a million. That would have inflated "right numbers withheld" in the paid run.
+  Needs: T30. Files: `src/tieout/gate.py`, `src/tieout/facts.py`, `src/tieout/model.py`, `tests/test_rounding.py`.
+  Done when: over the full exam, a cited figure of the right metric and period passes exactly when it is right.
+- [x] **T27. Open questions on the current data.** Which tag holds Johnson & Johnson's total research and development expense, and why Costco's 10-K for the year ended 2019-09-01 is missing.
+  Needs: nothing. Files: `src/tieout/fetch.py`, `src/tieout/facts.py`, `data/facts.json`, `tests/test_tag_meaning.py`, a new test file, regenerated results and page data.
+  Done when: both are answered from the SEC's data, the figures are in the exam, and no correct answer is rejected over the full exam.
+- [x] **T28. A faster exam.** `build` goes through every fact for every period, so its time grows with the square of the data. The data is about to grow many times.
+  Needs: nothing. Files: `src/tieout/facts.py`, `src/tieout/exam.py`, `src/tieout/run.py`.
+  Done when: the exam and every generated file are the same as before, byte for byte, and building the full exam on data repeated for four times as many companies takes about four times as long, not sixteen.
+- [x] **T29. More companies.** Add the members of the Dow Jones Industrial Average that are not in the data. The list comes from outside, so nobody can say the companies were picked to suit the results.
+  Needs: T27 and T28. Files: `src/tieout/facts.py`, `data/facts.json`, a new test file, regenerated results and page data, `README.md`, `docs/details.md`.
+  Run `tests/test_tag_meaning.py` on every new company and look for tags that mislead before trusting a figure.
+  Done when: the results are regenerated, no correct answer is rejected over the full exam, any figure or company left out has a reason in the code, and any change in the results is explained in the journal.
+- [x] **T30. Quarterly figures.** Questions about a quarter, from 10-Q filings.
+  Needs: T27 and T28. Files: `src/tieout/fetch.py`, `src/tieout/facts.py`, `src/tieout/exam.py`, `src/tieout/gate.py`, `src/tieout/corrupt.py`, `src/tieout/model.py`, `data/facts.json`, new test files, regenerated results and page data.
+  Done when: the exam asks about quarters as well as years, the gate stops a full-year or year-to-date figure given for a quarter, both appear as kinds of wrong answer in the results, and no correct answer is rejected over the full exam.
 - [ ] **T12. Write-up.** The problem, the method, the results and the limits.
   Needs: T3, T5 and T8. Files: `docs/write-up.md`.
-- [ ] **T13. Licence.** Needs Alejandro: choose one. Until then nobody may reuse the code.
+- [x] **T13. Licence.** The code is under the MIT licence (`docs/decisions/2026-12-24-licence.md`).

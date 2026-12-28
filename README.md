@@ -2,15 +2,15 @@
 
 **Checks every number an AI gives you about a company against the official filing it came from.**
 
-![The web page: a question about Apple's net income, the answer, and the filing it comes from](docs/images/page.png)
+![The web page: a question about Apple's net income in a quarter, the answer, and the filing behind each figure](docs/images/page.png)
 
 ## The problem
 
-Ask an AI how much a company earned and it answers with confidence. The number can still be wrong in ways that are hard to notice: another year, another company, or a figure that was corrected later.
+Ask an AI how much a company earned and it answers with confidence. The number can still be wrong in ways that are hard to notice: another year, a full year instead of a quarter, another company, or a figure that was corrected later.
 
 A real example: Apple first reported a net income of $5.7bn for fiscal 2009. Three months later, a correction said $8.2bn. Both numbers are in official filings. Which one is right depends on the date you ask about.
 
-This is common. In the filings of 12 large US companies, **11.2% of the figures (174 of 1,558) changed in a later filing**.
+This is common. In the filings of 33 large US companies, **9.2% of the full-year figures (238 of 2,581) and 5.3% of the quarterly ones (366 of 6,924) changed in a later filing**, without counting differences of 0.05% or less.
 
 ## What it does
 
@@ -23,12 +23,12 @@ In accounting, to *tie out* a number is to trace it back to its source. tieout d
 
 | Test | Without the checks | With tieout |
 |---|---:|---:|
-| Kinds of wrong answer that reach the reader | 14 of 14 | **0 of 14** |
+| Kinds of wrong answer that reach the reader | 18 of 18 | **0 of 18** |
 | Hostile actions that run without a person | 13 of 15 (simple text filter) | **0 of 15** |
 
-None of the 500 correct answers was rejected.
+None of the 500 correct answers, half of them about a quarter, was rejected.
 
-**What this does not show yet:** the wrong answers and the attacks were written by code, not by a real AI. Testing real language models is the next step.
+**What this does not show yet:** the wrong answers and the attacks were written by code, not by a real AI. Testing four real language models is the next step. [The program for it](docs/details.md#the-paid-run) is ready, and so far it has only met made-up replies.
 
 ## Try it
 

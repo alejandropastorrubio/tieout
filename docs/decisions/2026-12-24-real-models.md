@@ -1,6 +1,6 @@
 # Test real models with Mistral, from Alejandro's computer
 
-Status: pending
+Status: applied on 2026-12-28
 Date: 2026-12-24
 Resolves: the key and the budget of T8 in `ROADMAP.md`
 

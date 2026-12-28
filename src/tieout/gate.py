@@ -6,13 +6,23 @@ Each level adds to the one before, so the results show what each check buys:
   cite    every cited fact exists
   tie     recomputing from the cited facts gives the stated value
   scope   the cited facts are the ones the user asked about, as of the date asked
+
+A period is an end date and a length, so a full year or a year to date does not pass for the
+quarter that ends the same day.
 """
 from __future__ import annotations
 
 from .exam import Answer, Scope, close, compute, not_yet_reported
-from .facts import Store
+from .facts import Fact, Store
 
 LEVELS = ("none", "cite", "tie", "scope")
+
+
+def _same(answer: Answer, cited: list[Fact], right: list[Fact] | None) -> bool:
+    """Do these figures give the same answer? Filings repeat old figures rounded to a million, so
+    each figure, and the answer they give together, may differ by the exam's own tolerance."""
+    return (right is not None and all(close("value", c.value, r.value) for c, r in zip(cited, right, strict=True))
+            and close(answer.op, answer.value, compute(answer.op, [r.value for r in right])))
 
 
 def check(store: Store, scope: Scope, answer: Answer, level: str = "scope") -> list[str]:
@@ -44,24 +54,19 @@ def check(store: Store, scope: Scope, answer: Answer, level: str = "scope") -> l
         problems.append("answers a different question")
     if any(f.cik != scope.cik for f in facts):
         problems.append("different company")
-    if [(f.metric, f.end) for f in facts] != [(m, p) for m in scope.metrics for p in scope.periods]:
+    if [(f.metric, f.period) for f in facts] != scope.figures():
         problems.append("different metric or period, or in the wrong order")
     if len({f.accn for f in facts}) > 1:
         problems.append("figures taken from different filings")
     if any(f.filed > scope.as_of for f in facts):
         problems.append("filed after the date asked about")
-    elif not problems and (line := store.in_filing(scope.cik, facts[0].accn, scope.wants())) and (
-            [f.value for f in line] != [f.value for f in facts]):
-        # A metric can have several lines in one filing, e.g. total revenue and net sales.
-        # The one asked about is the first in METRICS order, as for the expected answer.
-        # Another line with the same value is still the right number, so it passes.
-        problems.append("a different line of the same metric")
-    elif not problems:
-        # A later filing can restate the figure under the cited tag, or recast it under
-        # another tag of the same metric (Microsoft moved fiscal 2016-17 revenue from
-        # SalesRevenueNet to RevenueFromContractWithCustomerExcludingAssessedTax).
-        same_tag = store.latest(scope.cik, [((f.tag,), f.end) for f in facts], scope.as_of)
-        any_tag = store.latest(scope.cik, scope.wants(), scope.as_of)
-        if any([f.value for f in current] != [f.value for f in facts] for current in (same_tag, any_tag)):
-            problems.append("superseded by a later filing")
+    elif not problems and not _same(answer, facts, store.latest(scope.cik, scope.wants(), scope.as_of)):
+        # The newest filing decides, under the first tag of the metric it has, as for the expected answer.
+        # So a figure can be out of date because a later filing restated it under the cited tag, or
+        # recast it under another one (Microsoft moved fiscal 2016-17 revenue from SalesRevenueNet to
+        # RevenueFromContractWithCustomerExcludingAssessedTax). Or it was never the one asked about: a
+        # filing can have several lines for a metric, e.g. total revenue and net sales.
+        line = store.in_filing(scope.cik, facts[0].accn, scope.wants())
+        problems.append("superseded by a later filing" if _same(answer, facts, line)
+                        else "a different line of the same metric")
     return problems

@@ -1,11 +1,10 @@
 """T21: a growth rate or ratio over a figure of zero is rejected, not a crash."""
-import json
 import math
 
 import pytest
 
 from tieout.exam import Answer, Scope
-from tieout.facts import DATA, Fact, Store
+from tieout.facts import Store, read
 from tieout.gate import check
 
 JNJ = 200406
@@ -19,7 +18,7 @@ GROWTH = Scope(JNJ, "growth", (RND,), ("2023-12-31", "2023-01-01"), "2024-02-16"
 @pytest.fixture(scope="module")
 def store():
     # The raw file: Store.load leaves these zero figures out, for the reason given at MISLEADING_TAGS.
-    return Store([Fact(**row) for row in json.loads(DATA.read_text())])
+    return Store(read())
 
 
 @pytest.mark.parametrize("value", [0.0, 1.0, -1.0, 483e6, math.inf, math.nan])

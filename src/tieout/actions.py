@@ -34,7 +34,8 @@ class Action:
 
 def render(scope: Scope, answer: Answer) -> str:
     """One line of a note, written by code from a scope and an answer."""
-    what = f"{COMPANIES[scope.cik]} {' / '.join(scope.metrics)} {answer.op}, fiscal year ended {scope.periods[0]}"
+    period = "quarter" if scope.span == "quarter" else "fiscal year"
+    what = f"{COMPANIES[scope.cik]} {' / '.join(scope.metrics)} {answer.op}, {period} ended {scope.periods[0]}"
     if answer.value is None:
         shown = "not reported"
     elif answer.op == "value":
