@@ -212,8 +212,13 @@ class Store:
                 before = (date.fromisoformat(f.start) - timedelta(days=1)).isoformat()
                 self._year_ends.setdefault(f.cik, set()).update((f.end, before))
         self._filings: dict[int, dict[str, dict[tuple[str, str], Fact]]] = {}
+        self._reporting: dict[tuple[int, str], list[dict[tuple[str, str], Fact]]] = {}  # filings with a period, newest first
         for f in sorted(facts, key=lambda f: (f.filed, f.accn), reverse=True):
-            self._filings.setdefault(f.cik, {}).setdefault(f.accn, {})[f.tag, f.period] = f
+            filing = self._filings.setdefault(f.cik, {}).setdefault(f.accn, {})
+            filing[f.tag, f.period] = f
+            filings = self._reporting.setdefault((f.cik, f.period), [])
+            if not filings or filings[-1] is not filing:
+                filings.append(filing)
 
     @classmethod
     def load(cls, path: Path = DATA) -> "Store":
@@ -225,7 +230,7 @@ class Store:
         Each want is (acceptable tags, period as `Fact.period` names it). Wants with the same acceptable
         tags get the same tag, so a growth rate compares like with like.
         """
-        for filing in self._filings.get(cik, {}).values():
+        for filing in self._reporting.get((cik, wants[0][1]), []):
             if next(iter(filing.values())).filed > as_of:
                 continue
             if found := self._pick(filing, wants):
@@ -254,7 +259,7 @@ class Store:
 
     def vintages(self, cik: int, tag: str, period: str) -> list[Fact]:
         """Every filing that reported this figure, oldest first."""
-        return [f[tag, period] for f in reversed(self._filings.get(cik, {}).values()) if (tag, period) in f]
+        return [f[tag, period] for f in reversed(self._reporting.get((cik, period), [])) if (tag, period) in f]
 
     def company(self, cik: int) -> list[Fact]:
         """Every figure of one company, in the order of `facts`."""
