@@ -63,6 +63,17 @@ _FORMS = {
 _CIK = {possessive(n): cik for cik, n in COMPANIES.items()}
 
 
+_STORES: dict[int, tuple[list[Fact], Store]] = {}
+
+
+def _store(facts: list[Fact], cik: int) -> Store:
+    """A store of these facts. The last one of each company is kept, because an exam asks about the same
+    facts many times, and is used again only when every fact is the same."""
+    if cik not in _STORES or _STORES[cik][0] != facts:
+        _STORES[cik] = facts, Store(facts)
+    return _STORES[cik][1]
+
+
 def _read(question: str, facts: list[Fact]) -> tuple[Scope, Store] | None:
     """What the question asks for, from its text alone, and the facts about that company."""
     for op, form in _FORMS.items():
@@ -71,7 +82,7 @@ def _read(question: str, facts: list[Fact]) -> tuple[Scope, Store] | None:
     else:
         return None
     cik, span = _CIK[m["name"]], "quarter" if m["span"] == "quarter" else "year"
-    store = Store([f for f in facts if f.cik == cik])
+    store = _store([f for f in facts if f.cik == cik], cik)
     metrics = (m["m"], m["d"]) if op == "ratio" else (m["m"],)
     periods = (m["end"],)
     if op == "growth":
