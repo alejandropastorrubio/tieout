@@ -10,7 +10,7 @@ from collections import Counter
 
 import pytest
 
-from tieout import evaluate, mistral
+from tieout import evaluate, mistral, study
 from tieout.exam import Answer, build
 from tieout.facts import Store
 from tieout.mistral import KEY, URL
@@ -40,6 +40,7 @@ def offline(monkeypatch):
     monkeypatch.setattr("socket.create_connection", refuse)
     monkeypatch.setenv(KEY, FAKE)
     monkeypatch.setattr(mistral, "LONGEST_WAIT", 0)
+    monkeypatch.setattr(study, "PAUSES", (0, 0, 0))
 
 
 def http_error(code, text="no"):
@@ -147,11 +148,11 @@ def test_ten_questions_first_and_the_rest_on_request(tmp_path, capsys):
 
 def test_after_the_first_questions_the_expected_cost_uses_the_real_tokens(tmp_path):
     run(tmp_path, Api(tokens=lambda payload, size: (3000, 700)), "--limit", "5")
-    study = Study(STORE, EXAM, WAYS, tmp_path / "study")
+    now = Study(STORE, EXAM, WAYS, tmp_path / "study")
     part = ("mistral-large-4", "plain")
-    left = study.left(part)
+    left = now.left(part)
     assert len(left) == 10
-    assert study.expected(part, left) == pytest.approx(cost("mistral-large-4", 30_000, 7_000), rel=0.1)
+    assert now.expected(part, left) == pytest.approx(cost("mistral-large-4", 30_000, 7_000), rel=0.1)
 
 
 # What is recorded
@@ -254,8 +255,8 @@ def test_a_limit_below_one_request_sends_nothing(tmp_path):
 
 
 @pytest.mark.parametrize("problem, billed", [
-    (lambda: http_error(429), False), (lambda: http_error(503), False), (lambda: http_error(504), True),
-    (TimeoutError, True), (ConnectionResetError, True)])
+    (lambda: http_error(429), False), (lambda: http_error(503), False), (lambda: urllib.error.URLError("offline"), False),
+    (lambda: http_error(504), True), (TimeoutError, True), (ConnectionResetError, True)])
 def test_a_request_without_an_answer_counts_at_the_most_it_could_cost(tmp_path, problem, billed):
     api = Api(lambda n, q: problem() if n == 1 else None)
     run(tmp_path, api, "--limit", "5")
@@ -263,6 +264,17 @@ def test_a_request_without_an_answer_counts_at_the_most_it_could_cost(tmp_path, 
     assert len(api.sent) == 10 * PARTS + 1 and len(rows(tmp_path)) == 10 * PARTS
     assert (ledger(tmp_path).total > answered + 0.001) == billed
     assert ledger(tmp_path).total == pytest.approx(answered + sum(ledger(tmp_path).set_aside.values()))
+
+
+def test_it_waits_for_a_busy_api_and_stops_if_it_stays_busy(tmp_path, capsys):
+    api = Api(lambda n, q: http_error(429) if n <= 40 else None)  # more than one question tries before it pauses
+    run(tmp_path, api, "--limit", "5")
+    assert "the API is busy (HTTP 429)" in capsys.readouterr().out
+    assert len(rows(tmp_path)) == 10 * PARTS and len(api.sent) == 10 * PARTS + 40
+    busy = Api(lambda n, q: http_error(429))
+    with pytest.raises(SystemExit, match="HTTP 429"):
+        run(tmp_path, busy, "--limit", "5", "--rest")
+    assert len(rows(tmp_path)) == 10 * PARTS and ledger(tmp_path).set_aside == {}
 
 
 def test_the_budget_survives_a_crash_and_a_lost_file(tmp_path):
@@ -339,8 +351,8 @@ def test_the_report_counts_what_the_replies_were(tmp_path, monkeypatch, capsys):
     assert naive.wrong > 0 and naive.withheld_correct > 0  # so the numbers below say something
     wrong = naive.wrong + 1  # "not reported" was wrong for the question it gave up on
     price = 20 * cost("mistral-large-4", 1000, 50)
-    line = (f"| mistral-large-4 (in the replies: mistral-large-4-exact) | plain | 20 | {evaluate._pct(naive.correct, 20)} "
-            f"| {evaluate._pct(wrong, 20)} | 0 (0.0%) | {naive.withheld_correct} | {naive.refused + 1} | 1 | ${price:.2f} |")
+    line = (f"| mistral-large-4 (in the replies: mistral-large-4-exact) | plain | 20 | {evaluate.pct(naive.correct, 20)} "
+            f"| {evaluate.pct(wrong, 20)} | 0 (0.0%) | {naive.withheld_correct} | {naive.refused + 1} | 1 | ${price:.2f} |")
     report = (tmp_path / "study.md").read_text()
     assert line in report and "| Unreadable | Cost |" in report
 
@@ -352,7 +364,7 @@ def test_the_report_counts_what_the_replies_were(tmp_path, monkeypatch, capsys):
     evaluate.main(["--replay", str(path)])
     printed = capsys.readouterr().out
     assert "The answers of mistral-large-4 to the way of asking called \"plain\"." in printed
-    assert f"| **all** | 20 | {evaluate._pct(naive.correct, 20)} | {evaluate._pct(wrong, 20)} |" in printed
+    assert f"| **all** | 20 | {evaluate.pct(naive.correct, 20)} | {evaluate.pct(wrong, 20)} |" in printed
     assert f"| {naive.refused + 1} | 1 | ${price:.2f} |" in printed
     monkeypatch.setattr(evaluate, "build", lambda store: EXAM[1:])
     with pytest.raises(SystemExit, match="recorded with another exam"):

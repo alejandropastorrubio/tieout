@@ -57,6 +57,8 @@ A model meets one interface, `Model.answer(question, facts)` in `src/tieout/mode
 - `NaiveModel` reads the question the same way but takes the newest figure for each period, so the evaluation has mistakes to count.
 - `ReplayModel` replays recorded answers, so a run of a paid model can be checked again offline.
 
+A fourth, `MistralModel` in `src/tieout/mistral.py`, sends the question to Mistral's API. It has been tested with made-up replies only.
+
 ```bash
 uv run python -m tieout.model answers.jsonl  # records the scripted model, then replays it twice
 ```
@@ -65,6 +67,54 @@ It prints 500 of 500 answers correct for the scripted model, and that both repla
 
 ```bash
 uv run python -m tieout.evaluate --replay answers.jsonl  # prints the table, writes no file
+```
+
+## The paid run
+
+This is the test with real language models. It has not been run yet. It asks four models from Mistral the same 500 questions, in two ways: once with the rules on dates and filings explained, once without. That is 4,000 questions, and it costs money. Every reply is saved, so the run happens once and everything after it works from the saved replies.
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), a copy of this repository and an API key from Mistral.
+
+1. **See what it would cost.** This sends nothing:
+
+   ```bash
+   uv run python -m tieout.study
+   ```
+
+   It shows the prices it uses and the expected cost. The prices come from search excerpts and nobody has confirmed them, so compare them with Mistral's price list. If one differs, correct it in `src/tieout/recording.py`: the spending limit is only right if the prices are.
+
+2. **Give it your key**, for this terminal only. Paste it after this command and press Enter; it does not show on the screen:
+
+   ```bash
+   read -rs MISTRAL_API_KEY && export MISTRAL_API_KEY
+   ```
+
+   In PowerShell on Windows, use `$env:MISTRAL_API_KEY = Read-Host`, which does show it. The program never writes the key anywhere.
+
+3. **Ask the first 10 questions**, with the most you want the whole study to cost, in US dollars:
+
+   ```bash
+   uv run python -m tieout.study --limit 20
+   ```
+
+   It asks each model 10 questions in each way, 80 in all, and stops. Now it knows how long the replies are, so it shows a better expected cost and how long the rest should take. Look at the "Unreadable" column: if many replies could not be read, find out why before you go on.
+
+4. **Ask the rest.** The limit covers everything since step 3, so it does not start again from zero:
+
+   ```bash
+   uv run python -m tieout.study --limit 20 --rest
+   ```
+
+You can stop at any time with Ctrl-C, close the laptop or lose the connection. The same command goes on where it stopped and pays for no recorded reply twice. When all 4,000 replies are in, it writes the report to `results/study.md`. Commit that file and the replies, which are in `results/study/`. To see the results so far without sending anything, use `--report`.
+
+**How the limit works.** Before each request, the program sets aside the most it could cost, and does not send it if that would go over the limit. If a reply never arrives, Mistral may still have charged for it, so the money stays counted as spent. The program works out the cost from the number of tokens Mistral reports, not from your bill.
+
+**When the replies stop counting.** Each one is saved with a fingerprint of the exam and of the exact request. If the exam, the figures or the wording of the request changes later, the program refuses to go on with those replies or to score them.
+
+To see one model in detail, with every kind of question:
+
+```bash
+uv run python -m tieout.evaluate --replay results/study/mistral-5-nano.rules.jsonl
 ```
 
 ## Web page
