@@ -27,8 +27,9 @@ the first and the last day, or a single day for a balance. Each line has a label
 millions of US dollars.
 
 Reply with one JSON object and nothing else:
-- "value": the answer as a number. Give an amount in millions of US dollars, as in the table. Give a change or a \
-share as a fraction, so 0.12 for 12% and -0.05 for a fall of 5%. Use null if the figure had not been reported.
+- "value": the answer as a number. Give an amount in millions of US dollars, as in the table, with all its decimals. \
+Give a change or a share as a fraction with at least four decimals, so 0.1234 for 12.34% and -0.0512 for a fall of \
+5.12%. Use null if the figure had not been reported.
 - "op": "value" for a figure as it stands in the table, "growth" for a change between two periods, "ratio" for one \
 figure as a share of another.
 - "cites": the labels of the lines the answer comes from. One label for "value". For "growth", the later period and \
@@ -51,7 +52,7 @@ corrects the figure.
 4. If that filing has a metric under more than one tag, use the first of these that it has for every period you need:
 {_several_tags()}
 5. The period must be the one in the question. A quarter, the year to date and a full year can end on the same day, so \
-look at the first day too. A quarter is about three months. A balance has one day, the last of the period. The change \
+look at the first day too. A quarter lasts three months, or up to four at some companies. A balance has one day, the last of the period. The change \
 of a quarter is against the same quarter a year earlier, not the quarter before.
 6. If no filing up to that day has every figure you need, the value is null.
 """
@@ -103,7 +104,7 @@ def in_our_terms(answer: Answer, facts: list[Fact]) -> Answer:
     """
     ordered, cites = _in_order(facts), []
     for cite in answer.cites:
-        label = re.fullmatch(r"\[?F?(\d{1,6})\]?", cite.strip(), re.ASCII)
+        label = re.fullmatch(r"\[?F?(\d{1,6})\]?", cite.strip(), re.ASCII | re.IGNORECASE)
         n = int(label[1]) if label else 0
         cites.append(ordered[n - 1].id if 1 <= n <= len(ordered) else cite)
     amount = answer.op == "value" and answer.value is not None

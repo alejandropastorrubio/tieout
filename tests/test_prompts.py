@@ -30,10 +30,18 @@ def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
-@pytest.mark.parametrize("way, expected", [("rules", "d502314b75109f67"), ("plain", "96496ee9ec2408b4")])
+@pytest.mark.parametrize("way, expected", [("rules", "5ce411d4007c0d94"), ("plain", "84a2e02b021cd4f9")])
 def test_the_texts_are_the_ones_the_study_fixed(way, expected):
     # If this fails, answers recorded with the old text say nothing about the new one.
     assert digest(WAYS[way].instructions) == expected
+
+
+def test_the_decimals_asked_for_are_enough_to_be_right(questions):
+    # With two decimals most right answers would count as wrong, and the study would measure our wording.
+    asked = [q for q in questions if q.scope.op != "value" and q.expected.value is not None]
+    right = {n: sum(is_correct(q, Answer(round(q.expected.value, n), q.scope.op)) for q in asked) for n in (2, 4)}
+    assert right[4] == len(asked) and right[2] < len(asked) / 4
+    assert all("at least four decimals" in way.instructions for way in WAYS.values())
 
 
 def test_only_the_rules_differ(store, questions):
@@ -117,7 +125,7 @@ def test_a_label_that_is_not_in_the_table_stays_as_it_is(store, cite):
 
 def test_a_label_can_come_with_brackets_or_without_the_letter(store):
     facts = store.company(320193)
-    assert len({*cited(("F2", "[F2]", "2", " F2 "), facts)}) == 1 and "F2" not in cited(("F2",), facts)
+    assert len({*cited(("F2", "[F2]", "2", " F2 ", "f2"), facts)}) == 1 and "F2" not in cited(("F2",), facts)
 
 
 def test_only_amounts_are_turned_into_dollars():
