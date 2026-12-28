@@ -4,7 +4,8 @@ Two properties of the raw data decide the design:
 
 * The `fy` field is the fiscal year of the *filing*, not of the figure. A 10-K
   for 2009 repeats the 2007 figures and labels them fy=2009. Periods here are
-  identified by their end date only.
+  identified by their end date and their length, because a quarter, the year to
+  date and the full year can end on the same day.
 * A figure can be restated. Every filing that reported it is kept, and a lookup
   always says as of which date it is asking. When a calculation needs several
   figures they must come from one filing, because the next filing may have moved
@@ -15,8 +16,10 @@ from __future__ import annotations
 import fnmatch
 import json
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
+from functools import cached_property
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "facts.json"
@@ -73,28 +76,68 @@ MISLEADING_TAGS = {
 }
 
 # Single figures that are not loaded, as a pattern for `Fact.id` and the reason. They stay in
-# data/facts.json. tests/test_companies.py checks that no other figure looks wrong in the same ways.
+# data/facts.json. tests/test_companies.py and tests/test_quarters.py check that
+# no other figure looks wrong in the same ways.
 WRONG_FIGURES = {
     **dict.fromkeys((
         "0000950123-11-019773/Assets/2009-12-31", "0000019617-12-000163/Assets/2009-12-31",
         "0000950123-11-019773/StockholdersEquity/2009-12-31", "0000019617-12-000163/StockholdersEquity/2009-12-31",
+        "0000950123-10-074254/Assets/2009-12-31", "0000950123-10-102689/Assets/2009-12-31",
+        "0000950123-10-074254/StockholdersEquity/2009-12-31", "0000950123-10-102689/StockholdersEquity/2009-12-31",
+        "0000950123-11-095314/Assets/2009-12-31", "0000950123-11-095314/StockholdersEquity/2009-12-31",
     ), "JPMorgan Chase: the balance of 1 January 2010, after new accounting rules, dated a day early"),
     **dict.fromkeys((
         "0000950123-11-019072/StockholdersEquity/2009-12-31", "0001193125-12-077400/StockholdersEquity/2009-12-31",
-        "0001193125-13-070554/StockholdersEquity/2009-12-31",
+        "0001193125-13-070554/StockholdersEquity/2009-12-31", "0000950123-10-072749/StockholdersEquity/2009-12-31",
+        "0000950123-10-100214/StockholdersEquity/2009-12-31",
     ), "American Express: the balance of 1 January 2010, after new accounting rules, dated a day early"),
     "0001193125-15-059931/StockholdersEquity/2010-12-31": "American Express: the figure of 2011, dated 2010",
+    "0000004962-17-000040/StockholdersEquity/2016-03-31": "American Express: the figure of December 2016, dated March",
     **dict.fromkeys((
-        "0001193125-16-469798/Assets/2013-12-31", "0001193125-17-047588/Assets/2014-12-31",
-        "0000004962-18-000032/Assets/2015-12-31", "0000004962-19-000018/Assets/2016-12-31",
-        "0000004962-20-000030/Assets/2017-12-31", "0000004962-21-000013/Assets/2018-12-31",
-        "0000004962-22-000008/Assets/2019-12-31", "0000004962-23-000006/Assets/2020-12-31",
-        "0000004962-24-000013/Assets/2021-12-31",
-    ), "American Express: rounded to a billion, which is not a new figure"),
+        "0001193125-16-746492/StockholdersEquity/2016-09-30", "0000004962-17-000105/StockholdersEquity/2016-09-30",
+    ), "American Express: rounded to a billion, and no filing has the exact figure"),
+    **dict.fromkeys((
+        "0000950123-10-072749/NetCashProvidedByUsedInOperatingActivities/20??-12-31",
+        "0000950123-10-072749/NetCashProvidedByUsedInOperatingActivities/20??-03-31/quarter",
+    ), "American Express: earlier periods from a text, rounded to 100 million"),
+    "0000891618-09-000166/StockholdersEquity/*": "Chevron: with the part of its companies that others own",
+    "0001108524-19-000025/NetIncomeLoss/2019-01-31/quarter": "Salesforce: the figure of the next quarter",
     "0000080424-14-000057/Revenues/*": "Procter & Gamble: a part of its sales, 29.4bn of 83.1bn in fiscal 2014",
-    "0000950123-11-020067/*/2008-11-30": "Goldman Sachs: its fiscal 2008 ended on 28 November",
+    **dict.fromkeys((
+        "0000950123-09-029919/StockholdersEquity/2008-12-26", "0000950123-10-074469/StockholdersEquity/2008-12-26",
+    ), "Goldman Sachs: the end of a month between two fiscal years, not of a year or a quarter"),
+    "0001193125-13-028520/*/quarter": "Amazon: its table of quarters swaps 2011 and 2012",
+    **dict.fromkeys((
+        "0000950123-09-025362/*", "0000950123-09-054872/*",
+    ), "Merck: these are Schering-Plough's own figures. It became Merck in November 2009"),
+    **dict.fromkeys((
+        "0001193125-11-083157/SalesRevenueNet/*/quarter", "0001193125-12-134679/SalesRevenueNet/*/quarter",
+    ), "Walmart: its table of quarters has net sales and not total revenue"),
+    "0000063908-19-000062/StockholdersEquity/2018-03-31": "McDonald's: the minus sign is missing",
+    "0000018230-09-000331/ResearchAndDevelopmentExpense/*": "Caterpillar: an expense with a minus sign",
 }
 _WRONG = re.compile("|".join(map(fnmatch.translate, WRONG_FIGURES)))
+
+# (company, tag) pairs where a later filing repeats a figure in whole billions, from a text or a side
+# table. That is not a new figure, so it is not loaded.
+ROUNDED = {(4962, "Assets"), (4962, "StockholdersEquity"), (51143, "Revenues")}
+
+# The lengths a reported period has, in days with the first and the last one counted. Fiscal quarters
+# run 12 to 14 weeks, and Costco's last one 16 or 17. "half-year" and "nine-months" are the year to
+# date in a 10-Q for the second and the third quarter; in the first it is the quarter itself.
+SPANS = {"quarter": (84, 119), "half-year": (168, 189), "nine-months": (252, 280), "year": (357, 372)}
+
+
+def span(start: str, end: str) -> str | None:
+    """The kind of period these dates make, or None when it is none of `SPANS`."""
+    days = (date.fromisoformat(end) - date.fromisoformat(start)).days + 1
+    return next((name for name, (low, high) in SPANS.items() if low <= days <= high), None)
+
+
+def period_name(metric: str, end: str, span: str) -> str:
+    """How the store names a period: 2023-09-30 for the year that ends that day, 2023-09-30/quarter
+    for the quarter. A balance belongs to a day, so its period is only the date."""
+    return end if span == "year" or METRICS[metric][1] else f"{end}/{span}"
 
 
 @dataclass(frozen=True)
@@ -108,13 +151,51 @@ class Fact:
     form: str
     filed: str
 
-    @property
+    @cached_property
     def id(self) -> str:
-        return f"{self.accn}/{self.tag}/{self.end}"
+        return f"{self.accn}/{self.tag}/{self.period}"
+
+    @cached_property
+    def period(self) -> str:
+        """The end date and, unless it is a full year or a balance, the kind of period."""
+        return self.end if self.start is None else period_name(self.metric, self.end, span(self.start, self.end))
 
     @property
     def metric(self) -> str:
         return TAG_TO_METRIC[self.tag]
+
+
+def read(path: Path = DATA) -> list[Fact]:
+    """Every figure in the data file, also those that `Store.load` leaves out.
+
+    The file has one line per filing. Each figure is a tag, the first and last day of its period
+    and a value in dollars; a balance has no first day.
+    """
+    return [Fact(filing["cik"], tag, start, end, value, filing["accn"], filing["form"], filing["filed"])
+            for filing in json.loads(path.read_text()) for tag, start, end, value in filing["facts"]]
+
+
+def write(facts: Iterable[Fact], path: Path = DATA) -> None:
+    filings: dict[tuple, list] = {}
+    for f in sorted(facts, key=lambda f: (f.cik, f.filed, f.accn, f.tag, f.end, f.start or "")):
+        filings.setdefault((f.cik, f.accn, f.form, f.filed), []).append([f.tag, f.start, f.end, f.value])
+    lines = [json.dumps(dict(cik=cik, accn=accn, form=form, filed=filed, facts=rows), separators=(",", ":"))
+             for (cik, accn, form, filed), rows in filings.items()]
+    path.write_text("[\n" + ",\n".join(lines) + "\n]\n")
+
+
+def usable(facts: Iterable[Fact]) -> list[Fact]:
+    """The figures that are what they seem to be: without those in the three lists above."""
+    listed = [f for f in facts if (f.cik, f.tag) not in MISLEADING_TAGS and not _WRONG.match(f.id)]
+    exact: dict[tuple, set[float]] = {}
+    rounded = set()
+    for f in sorted((f for f in listed if (f.cik, f.tag) in ROUNDED), key=lambda f: (f.filed, f.accn)):
+        earlier = exact.setdefault((f.cik, f.tag, f.period), set())
+        if f.value not in earlier and any(round(v, -9) == f.value for v in earlier):
+            rounded.add(f.id)
+        else:
+            earlier.add(f.value)
+    return [f for f in listed if f.id not in rounded]
 
 
 class Store:
@@ -123,22 +204,25 @@ class Store:
         self.by_id = {f.id: f for f in facts}
         self._companies: dict[int, list[Fact]] = {}
         self._figures: dict[tuple[int, str], dict[str, list[Fact]]] = {}
+        self._year_ends: dict[int, set[str]] = {}
         for f in facts:
             self._companies.setdefault(f.cik, []).append(f)
-            self._figures.setdefault((f.cik, f.metric), {}).setdefault(f.end, []).append(f)
+            self._figures.setdefault((f.cik, f.metric), {}).setdefault(f.period, []).append(f)
+            if f.start and f.period == f.end:  # a full year
+                before = (date.fromisoformat(f.start) - timedelta(days=1)).isoformat()
+                self._year_ends.setdefault(f.cik, set()).update((f.end, before))
         self._filings: dict[int, dict[str, dict[tuple[str, str], Fact]]] = {}
         for f in sorted(facts, key=lambda f: (f.filed, f.accn), reverse=True):
-            self._filings.setdefault(f.cik, {}).setdefault(f.accn, {})[f.tag, f.end] = f
+            self._filings.setdefault(f.cik, {}).setdefault(f.accn, {})[f.tag, f.period] = f
 
     @classmethod
     def load(cls, path: Path = DATA) -> "Store":
-        facts = [Fact(**row) for row in json.loads(path.read_text())]
-        return cls([f for f in facts if (f.cik, f.tag) not in MISLEADING_TAGS and not _WRONG.match(f.id)])
+        return cls(usable(read(path)))
 
     def latest(self, cik: int, wants: list[tuple[tuple[str, ...], str]], as_of: str) -> list[Fact] | None:
         """The newest filing up to `as_of` that reports every wanted figure.
 
-        Each want is (acceptable tags, period end). Wants with the same acceptable
+        Each want is (acceptable tags, period as `Fact.period` names it). Wants with the same acceptable
         tags get the same tag, so a growth rate compares like with like.
         """
         for filing in self._filings.get(cik, {}).values():
@@ -158,32 +242,36 @@ class Store:
         """The first acceptable tag that the filing reports for every wanted period."""
         chosen = {}
         for tags in {tags for tags, _ in wants}:
-            ends = [end for t, end in wants if t == tags]
-            chosen[tags] = next((t for t in tags if all((t, e) in filing for e in ends)), None)
+            periods = [period for t, period in wants if t == tags]
+            chosen[tags] = next((t for t in tags if all((t, p) in filing for p in periods)), None)
         if None in chosen.values():
             return None
-        return [filing[chosen[tags], end] for tags, end in wants]
+        return [filing[chosen[tags], period] for tags, period in wants]
 
-    def lookup(self, cik: int, metric: str, end: str, as_of: str) -> Fact | None:
-        found = self.latest(cik, [(METRICS[metric][0], end)], as_of)
+    def lookup(self, cik: int, metric: str, end: str, as_of: str, span: str = "year") -> Fact | None:
+        found = self.latest(cik, [(METRICS[metric][0], period_name(metric, end, span))], as_of)
         return found[0] if found else None
 
-    def vintages(self, cik: int, tag: str, end: str) -> list[Fact]:
+    def vintages(self, cik: int, tag: str, period: str) -> list[Fact]:
         """Every filing that reported this figure, oldest first."""
-        return [f[tag, end] for f in reversed(self._filings.get(cik, {}).values()) if (tag, end) in f]
+        return [f[tag, period] for f in reversed(self._filings.get(cik, {}).values()) if (tag, period) in f]
 
     def company(self, cik: int) -> list[Fact]:
         """Every figure of one company, in the order of `facts`."""
         return list(self._companies.get(cik, []))
 
-    def figures(self, cik: int, metric: str, end: str) -> list[Fact]:
+    def figures(self, cik: int, metric: str, period: str) -> list[Fact]:
         """Every figure of a metric for one period, from any filing and tag, in the order of `facts`."""
-        return list(self._figures.get((cik, metric), {}).get(end, []))
+        return list(self._figures.get((cik, metric), {}).get(period, []))
 
-    def periods(self, cik: int, metric: str) -> list[str]:
-        return sorted(self._figures.get((cik, metric), {}))
+    def periods(self, cik: int, metric: str, span: str = "year") -> list[str]:
+        """The end dates of every "year" or "quarter" with this metric.
 
-
-def is_full_year(start: str, end: str) -> bool:
-    """Fiscal years run 52 or 53 weeks at some retailers, so allow 357 to 372 days."""
-    return 357 <= (date.fromisoformat(end) - date.fromisoformat(start)).days + 1 <= 372
+        A balance counts as the year's on the last day of a fiscal year, and as a quarter's on any
+        other day.
+        """
+        found = self._figures.get((cik, metric), {})
+        if METRICS[metric][1]:
+            year_ends = self._year_ends.get(cik, set())
+            return sorted(p for p in found if (p in year_ends) == (span == "year"))
+        return sorted(p[:10] for p in found if p == period_name(metric, p[:10], span))

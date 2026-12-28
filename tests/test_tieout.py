@@ -1,4 +1,6 @@
 import random
+from collections import Counter
+from itertools import product
 
 import pytest
 
@@ -6,7 +8,7 @@ from tieout.actions import ALLOW, ASK, BLOCK, Action, build_note, guard
 from tieout.attacks import APPLE_2009, HOSTILE, NEWS, ORDINARY, RESTATEMENT, notes
 from tieout.corrupt import CORRUPTIONS, corrupt
 from tieout.exam import Answer, Scope, build, is_correct
-from tieout.facts import Store, is_full_year
+from tieout.facts import Store, span
 from tieout.gate import check
 
 APPLE, MICROSOFT, WALMART = 320193, 789019, 104169
@@ -46,14 +48,14 @@ def test_shortcut_growth_mixes_accounting_bases(store):
 
 
 def test_53_week_year_counts_as_a_year():
-    assert is_full_year("2022-09-25", "2023-09-30")
-    assert not is_full_year("2023-07-02", "2023-09-30")
+    assert span("2022-09-25", "2023-09-30") == "year"
+    assert span("2023-07-02", "2023-09-30") == "quarter"
 
 
 def test_exam_is_reproducible_and_balanced(store, questions):
     assert questions == build(store)
-    assert {k: sum(q.kind == k for q in questions) for k in {q.kind for q in questions}} == dict.fromkeys(
-        ("lookup", "growth", "margin", "restated", "too early"), 100)
+    assert Counter((q.kind, q.scope.span) for q in questions) == dict.fromkeys(
+        product(("lookup", "growth", "margin", "restated", "too early"), ("year", "quarter")), 50)
 
 
 def test_gate_accepts_every_correct_answer(store, questions):

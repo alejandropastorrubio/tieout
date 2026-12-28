@@ -1,10 +1,8 @@
 """T23: figures whose tag does not mean what its name says are kept out of the store."""
-import json
-
 import pytest
 
 from tieout.exam import Answer, Scope
-from tieout.facts import COMPANIES, DATA, Fact, Store
+from tieout.facts import COMPANIES, MISLEADING_TAGS, Store, read
 from tieout.gate import check
 
 JNJ, RND = 200406, "research and development expense"
@@ -35,7 +33,7 @@ def shares(store):
 
 @pytest.fixture(scope="module")
 def raw():
-    return Store([Fact(**row) for row in json.loads(DATA.read_text())])
+    return Store(read())
 
 
 def test_the_jumps_in_research_expense_are_known(raw):

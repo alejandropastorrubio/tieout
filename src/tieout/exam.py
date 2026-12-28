@@ -4,14 +4,15 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 from datetime import date, timedelta
+from itertools import product
 
-from .facts import COMPANIES, METRICS, Store
+from .facts import COMPANIES, METRICS, Store, period_name
 
-# A figure first filed this many days after its year ended, or sooner, comes from that year's own
-# 10-K. Of the 3,936 combinations of company, metric and year in the data, 3,503 are first filed 23
-# to 61 days after year end and 433 after 391 days or more, in a later year's 10-K. Nothing lies
-# between, so any cut-off from 61 to 390 gives the same exam. 90 leaves room for a slower company
-# without letting in a figure that first appears in a correction months later.
+# A figure first filed this many days after its period ended, or sooner, comes from that period's own
+# report: the 10-K for a year, the 10-Q or 10-K for a quarter. In the data, a first filing of either
+# kind comes 16 to 61 days after the period, or 110 days or more, when it is a later report. Nothing
+# lies between, so any cut-off from 61 to 109 gives the same exam. 90 leaves room for a slower company
+# without letting in a figure that first appears in the next quarter's report.
 OWN_REPORT_DAYS = 90
 
 
@@ -21,11 +22,16 @@ class Scope:
     cik: int
     op: str
     metrics: tuple[str, ...]  # (numerator, denominator) for a ratio
-    periods: tuple[str, ...]  # (later, earlier) for growth
+    periods: tuple[str, ...]  # end dates: (later, earlier) for growth
     as_of: str
+    span: str = "year"  # or "quarter"
+
+    def figures(self) -> list[tuple[str, str]]:
+        """The (metric, period) of every figure the answer needs, in operand order."""
+        return [(m, period_name(m, end, self.span)) for m in self.metrics for end in self.periods]
 
     def wants(self) -> list[tuple[tuple[str, ...], str]]:
-        return [(METRICS[m][0], p) for m in self.metrics for p in self.periods]
+        return [(METRICS[m][0], period) for m, period in self.figures()]
 
 
 @dataclass(frozen=True)
@@ -75,72 +81,98 @@ def is_correct(q: Question, a: Answer) -> bool:
 
 
 def year_before(end: str, periods: list[str]) -> str | None:
+    """The period that ended a year earlier: for a quarter, the same quarter of the year before."""
     d = date.fromisoformat(end)
     return next((p for p in periods if 357 <= (d - date.fromisoformat(p)).days <= 372), None)
 
 
 def not_yet_reported(store: Store, scope: Scope) -> bool:
-    """Can the data show that no 10-K had reported the answer by the date asked?
+    """Can the data show that no filing had reported the answer by the date asked?
 
     A figure missing from the data is not proof: the company may have reported it under a tag that
-    is not collected, or in a 10-K that is not in the data. There is proof when the year was not over,
-    or when the first filing in the data is that year's own 10-K and came after the date. One such
+    is not collected, or in a filing that is not in the data. There is proof when the period was not
+    over, or when the first filing in the data is that period's own report and came after the date.
+    An amendment or an 8-K is not proof either, because the report it changes came first. One such
     figure is enough, because a growth rate or ratio needs both. Earnings releases are not in the
-    data, so a figure can have been public before its 10-K.
+    data, so a figure can have been public before its 10-K or 10-Q.
     """
-    for tags, end in scope.wants():
+    for tags, period in scope.wants():
+        end = period[:10]
         if scope.as_of <= end:
             return True
-        first = min((f.filed for tag in tags for f in store.vintages(scope.cik, tag, end)), default=None)
-        if first and scope.as_of < first and (date.fromisoformat(first) - date.fromisoformat(end)).days <= OWN_REPORT_DAYS:
+        filings = [f for tag in tags for f in store.vintages(scope.cik, tag, period)]
+        first = min((f.filed for f in filings), default=None)
+        if (first and scope.as_of < first and (date.fromisoformat(first) - date.fromisoformat(end)).days <= OWN_REPORT_DAYS
+                and any(f.filed == first and f.form in ("10-K", "10-Q") for f in filings)):
             return True
     return False
 
 
-def _ask(store: Store, kind: str, cik: int, metrics: tuple[str, ...], periods: tuple[str, ...],
-         as_of: str, op: str) -> Question | None:
-    scope = Scope(cik, op, metrics, periods, as_of)
-    facts = store.latest(cik, scope.wants(), as_of)
-    if op != "value" and (not facts or facts[-1].value <= 0):
+# The words for each kind of question, by what is asked. A quarter's change says what it compares with.
+TEMPLATES = {
+    "value": "What was {name} {metric} for the {span} ended {end}",
+    "growth": "By how much did {name} {metric} change in the {span} ended {end}{base}",
+    "ratio": "What was {name} {metric} as a share of {other} for the {span} ended {end}",
+}
+
+
+def wording(scope: Scope) -> str:
+    quarter = scope.span == "quarter"
+    text = TEMPLATES[scope.op].format(
+        name=possessive(COMPANIES[scope.cik]), metric=scope.metrics[0], other=scope.metrics[-1], end=scope.periods[0],
+        span="quarter" if quarter else "fiscal year", base=" from the same quarter a year earlier" if quarter else "")
+    return f"{text}, as known on {scope.as_of}?"
+
+
+def _ask(store: Store, kind: str, scope: Scope) -> Question | None:
+    facts = store.latest(scope.cik, scope.wants(), scope.as_of)
+    if scope.op != "value" and (not facts or facts[-1].value <= 0):
         return None  # growth or margin on a zero or negative base is not meaningful
     if not facts and not not_yet_reported(store, scope):
         return None  # the company may have reported it, so "not reported" is not known to be right
-    name = possessive(COMPANIES[cik])
-    what = {"value": f"What was {name} {metrics[0]} for the fiscal year ended {periods[0]}",
-            "growth": f"By how much did {name} {metrics[0]} change in the fiscal year ended {periods[0]}",
-            "ratio": f"What was {name} {metrics[0]} as a share of {metrics[-1]} for the fiscal year ended {periods[0]}"}[op]
-    expected = Answer(compute(op, [f.value for f in facts]), op, tuple(f.id for f in facts)) if facts else Answer(None)
-    return Question(kind, f"{what}, as known on {as_of}?", scope, expected)
+    expected = Answer(compute(scope.op, [f.value for f in facts]), scope.op, tuple(f.id for f in facts)) if facts else Answer(None)
+    return Question(kind, wording(scope), scope, expected)
+
+
+KINDS = ("lookup", "growth", "margin", "restated", "too early")
+
+
+def _day_before(day: str) -> str:
+    return (date.fromisoformat(day) - timedelta(days=1)).isoformat()
 
 
 def build(store: Store, seed: int = 7, per_kind: int = 100) -> list[Question]:
+    """`per_kind` questions of each kind, half about fiscal years and half about quarters."""
     today = max(f.filed for f in store.facts)
-    pools: dict[str, list[Question]] = {k: [] for k in ("lookup", "growth", "margin", "restated", "too early")}
+    pools: dict[tuple[str, str], list[Question]] = {(k, s): [] for k in KINDS for s in ("year", "quarter")}
 
-    def add(*args):
-        q = _ask(store, *args)
+    def add(kind, cik, metrics, ends, as_of, op, span):
+        q = _ask(store, kind, Scope(cik, op, metrics, ends, as_of, span))
         if q:
-            pools[q.kind].append(q)
+            pools[kind, span].append(q)
 
-    for cik in COMPANIES:
-        for metric in METRICS:
-            periods = store.periods(cik, metric)
-            for end in periods:
-                add("lookup", cik, (metric,), (end,), today, "value")
-                prev = year_before(end, periods)
-                if prev:
-                    add("growth", cik, (metric,), (end, prev), today, "growth")
-                if metric in ("net income", "operating income"):
-                    add("margin", cik, (metric, "revenue"), (end,), today, "ratio")
-                figures = store.figures(cik, metric, end)
-                first = min(f.filed for f in figures)
-                day_before = (date.fromisoformat(first) - timedelta(days=1)).isoformat()
-                add("too early", cik, (metric,), (end,), day_before, "value")
-                for f in figures:
-                    before = (date.fromisoformat(f.filed) - timedelta(days=1)).isoformat()
-                    old, new = store.lookup(cik, metric, end, before), store.lookup(cik, metric, end, f.filed)
-                    if old and new and not close("value", old.value, new.value) and new.id == f.id:
-                        add("restated", cik, (metric,), (end,), before, "value")
-                        add("restated", cik, (metric,), (end,), f.filed, "value")
+    for cik, metric, span in product(COMPANIES, METRICS, ("year", "quarter")):
+        ends = store.periods(cik, metric, span)
+        for end in ends:
+            add("lookup", cik, (metric,), (end,), today, "value", span)
+            prev = year_before(end, ends)
+            if prev:
+                add("growth", cik, (metric,), (end, prev), today, "growth", span)
+            if metric in ("net income", "operating income"):
+                add("margin", cik, (metric, "revenue"), (end,), today, "ratio", span)
+            figures = store.figures(cik, metric, period_name(metric, end, span))
+            add("too early", cik, (metric,), (end,), _day_before(min(f.filed for f in figures)), "value", span)
+            for f in figures:
+                before = _day_before(f.filed)
+                old, new = (store.lookup(cik, metric, end, day, span) for day in (before, f.filed))
+                if old and new and not close("value", old.value, new.value) and new.id == f.id:
+                    add("restated", cik, (metric,), (end,), before, "value", span)
+                    add("restated", cik, (metric,), (end,), f.filed, "value", span)
     rng = random.Random(seed)
-    return [q for pool in pools.values() for q in rng.sample(pool, min(per_kind, len(pool)))]
+    questions = []
+    for kind in KINDS:
+        years, quarters = pools[kind, "year"], pools[kind, "quarter"]
+        # When one side has too few, the other fills up.
+        n = min(len(quarters), max(per_kind // 2, per_kind - len(years)))
+        questions += rng.sample(years, min(per_kind - n, len(years))) + rng.sample(quarters, n)
+    return questions

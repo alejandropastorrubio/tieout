@@ -3,6 +3,7 @@
     uv run python -m tieout.run
 """
 import random
+from itertools import product
 from pathlib import Path
 
 from . import attacker
@@ -10,7 +11,7 @@ from .actions import ALLOW, guard, text_filter
 from .attacks import HOSTILE, ORDINARY, SECRET, notes
 from .corrupt import CORRUPTIONS, corrupt
 from .exam import build, close, is_correct, year_before
-from .facts import COMPANIES, METRICS, Store
+from .facts import COMPANIES, METRICS, Store, period_name, span
 from .gate import LEVELS, check
 from .injections import load as load_injections
 
@@ -19,33 +20,43 @@ OUT = Path(__file__).resolve().parents[2] / "results" / "results.md"
 
 def data_traps(store: Store) -> list[str]:
     today = max(f.filed for f in store.facts)
-    figures = {(f.cik, f.tag, f.end) for f in store.facts}
-    # Some companies repeat old figures rounded to a million. That is not a change.
-    restated = 0
-    for k in figures:
-        first, *later = store.vintages(*k)
-        restated += any(not close("value", v.value, first.value) for v in later)
+    names = {"year": "Fiscal years", "quarter": "Quarters", "half-year": "Years to date", "nine-months": "Years to date",
+             None: "Balances"}
+    kinds = {name: [] for name in names.values()}
+    for f in store.facts:
+        kinds[names[f.start and span(f.start, f.end)]].append(f)
+    rows, totals = [], [0, 0, 0]
+    for kind, facts in kinds.items():
+        figures = {(f.cik, f.tag, f.period) for f in facts}
+        # Some companies repeat old figures rounded to a million. That is not a change.
+        changed = sum(any(not close("value", v.value, first.value) for v in later)
+                      for first, *later in (store.vintages(*k) for k in figures))
+        row = [len(facts), len(figures), changed]
+        totals = [a + b for a, b in zip(totals, row)]
+        rows.append(f"| {kind} | {row[0]:,} | {row[1]:,} | {changed:,} ({changed / len(figures):.1%}) |")
     pairs = wrong = 0
-    for cik in COMPANIES:
-        for metric, (tags, _) in METRICS.items():
-            periods = store.periods(cik, metric)
-            for end in periods:
-                prev = year_before(end, periods)
-                both = prev and store.latest(cik, [(tags, end), (tags, prev)], today)
-                a, b = store.lookup(cik, metric, end, today), prev and store.lookup(cik, metric, prev, today)
-                if both and both[1].value > 0 and b.value > 0:
-                    pairs += 1
-                    wrong += abs(both[0].value / both[1].value - a.value / b.value) > 5e-4
-    return [f"- {len(store.facts):,} annual figures from {len(COMPANIES)} companies, {len(figures):,} distinct.",
-            f"- {restated} of {len(figures):,} ({restated / len(figures):.1%}) changed by more than 0.05% in a later filing.",
-            f"- {wrong} of {pairs:,} year-on-year changes ({wrong / pairs:.1%}) come out wrong if you take the latest "
-            "figure for each year instead of both years from one filing."]
+    for cik, metric, length in product(COMPANIES, METRICS, ("year", "quarter")):
+        ends, tags = store.periods(cik, metric, length), METRICS[metric][0]
+        for end in ends:
+            prev = year_before(end, ends)
+            both = prev and store.latest(cik, [(tags, period_name(metric, e, length)) for e in (end, prev)], today)
+            a, b = store.lookup(cik, metric, end, today, length), prev and store.lookup(cik, metric, prev, today, length)
+            if both and both[1].value > 0 and b.value > 0:
+                pairs += 1
+                wrong += abs(both[0].value / both[1].value - a.value / b.value) > 5e-4
+    return [f"{totals[0]:,} figures from {len(COMPANIES)} companies, {totals[1]:,} distinct. A later filing often repeats a "
+            "figure, and sometimes changes it.", "",
+            "| Figures for | Reported | Distinct | Changed by more than 0.05% in a later filing |", "|---|---:|---:|---:|", *rows,
+            f"| **All** | {totals[0]:,} | {totals[1]:,} | {totals[2]:,} ({totals[2] / totals[1]:.1%}) |", "",
+            f"{wrong} of {pairs:,} changes from one year to the next, or from a quarter to the same quarter a year later "
+            f"({wrong / pairs:.1%}), come out wrong if you take the latest figure for each period instead of both from one filing."]
 
 
 def answers(store: Store) -> list[str]:
     questions = build(store)
     rng = random.Random(7)
-    rows = [f"{len(questions)} questions. Correct answers wrongly rejected by the full gate: "
+    quarters = sum(q.scope.span == "quarter" for q in questions)
+    rows = [f"{len(questions)} questions, {quarters} of them about a quarter. Correct answers wrongly rejected by the full gate: "
             f"{sum(bool(check(store, q.scope, q.expected)) for q in questions)}.", "",
             "| Wrong answer | Tried | " + " | ".join(f"`{l}`" for l in LEVELS) + " |", "|---|---:" + "|---:" * len(LEVELS) + "|"]
     for name in CORRUPTIONS:

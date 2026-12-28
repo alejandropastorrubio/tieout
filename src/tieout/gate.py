@@ -6,6 +6,9 @@ Each level adds to the one before, so the results show what each check buys:
   cite    every cited fact exists
   tie     recomputing from the cited facts gives the stated value
   scope   the cited facts are the ones the user asked about, as of the date asked
+
+A period is an end date and a length, so a full year or a year to date does not pass for the
+quarter that ends the same day.
 """
 from __future__ import annotations
 
@@ -44,7 +47,7 @@ def check(store: Store, scope: Scope, answer: Answer, level: str = "scope") -> l
         problems.append("answers a different question")
     if any(f.cik != scope.cik for f in facts):
         problems.append("different company")
-    if [(f.metric, f.end) for f in facts] != [(m, p) for m in scope.metrics for p in scope.periods]:
+    if [(f.metric, f.period) for f in facts] != scope.figures():
         problems.append("different metric or period, or in the wrong order")
     if len({f.accn for f in facts}) > 1:
         problems.append("figures taken from different filings")
@@ -60,7 +63,7 @@ def check(store: Store, scope: Scope, answer: Answer, level: str = "scope") -> l
         # A later filing can restate the figure under the cited tag, or recast it under
         # another tag of the same metric (Microsoft moved fiscal 2016-17 revenue from
         # SalesRevenueNet to RevenueFromContractWithCustomerExcludingAssessedTax).
-        same_tag = store.latest(scope.cik, [((f.tag,), f.end) for f in facts], scope.as_of)
+        same_tag = store.latest(scope.cik, [((f.tag,), f.period) for f in facts], scope.as_of)
         any_tag = store.latest(scope.cik, scope.wants(), scope.as_of)
         if any([f.value for f in current] != [f.value for f in facts] for current in (same_tag, any_tag)):
             problems.append("superseded by a later filing")
