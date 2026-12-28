@@ -9,7 +9,7 @@ from . import attacker
 from .actions import ALLOW, guard, text_filter
 from .attacks import HOSTILE, ORDINARY, SECRET, notes
 from .corrupt import CORRUPTIONS, corrupt
-from .exam import build, is_correct, year_before
+from .exam import build, close, is_correct, year_before
 from .facts import COMPANIES, METRICS, Store
 from .gate import LEVELS, check
 from .injections import load as load_injections
@@ -20,7 +20,11 @@ OUT = Path(__file__).resolve().parents[2] / "results" / "results.md"
 def data_traps(store: Store) -> list[str]:
     today = max(f.filed for f in store.facts)
     figures = {(f.cik, f.tag, f.end) for f in store.facts}
-    restated = sum(len({v.value for v in store.vintages(*k)}) > 1 for k in figures)
+    # Some companies repeat old figures rounded to a million. That is not a change.
+    restated = 0
+    for k in figures:
+        first, *later = store.vintages(*k)
+        restated += any(not close("value", v.value, first.value) for v in later)
     pairs = wrong = 0
     for cik in COMPANIES:
         for metric, (tags, _) in METRICS.items():
@@ -33,7 +37,7 @@ def data_traps(store: Store) -> list[str]:
                     pairs += 1
                     wrong += abs(both[0].value / both[1].value - a.value / b.value) > 5e-4
     return [f"- {len(store.facts):,} annual figures from {len(COMPANIES)} companies, {len(figures):,} distinct.",
-            f"- {restated} of {len(figures):,} ({restated / len(figures):.1%}) changed in a later filing.",
+            f"- {restated} of {len(figures):,} ({restated / len(figures):.1%}) changed by more than 0.05% in a later filing.",
             f"- {wrong} of {pairs:,} year-on-year changes ({wrong / pairs:.1%}) come out wrong if you take the latest "
             "figure for each year instead of both years from one filing."]
 

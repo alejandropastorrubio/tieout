@@ -42,8 +42,8 @@ def test_the_cut_off_sits_in_a_gap_in_the_data(first_filed):
     delays = [days(end, filed) for (_, _, end), filed in first_filed.items()]
     own = [d for d in delays if d <= OWN_REPORT_DAYS]
     late = [d for d in delays if d > OWN_REPORT_DAYS]
-    assert (len(own), min(own), max(own)) == (1365, 23, 60)
-    assert (len(late), min(late)) == (161, 391)
+    assert (len(own), min(own), max(own)) == (3503, 23, 61)
+    assert (len(late), min(late)) == (433, 391)
 
 
 def test_a_late_first_filing_is_a_later_years_report(store, first_filed):
@@ -59,7 +59,7 @@ def test_exam_asks_too_early_only_where_the_year_has_its_own_filing(store, first
              for q in build(store, per_kind=100000) if q.expected.value is None}
     assert set(asked) == {k for k, filed in first_filed.items() if days(k[2], filed) <= OWN_REPORT_DAYS}
     assert {q.kind for q in asked.values()} == {"too early"}
-    assert max(days(q.scope.periods[0], q.scope.as_of) for q in asked.values()) == 59
+    assert max(days(q.scope.periods[0], q.scope.as_of) for q in asked.values()) == 60
 
 
 def test_gate_accepts_not_reported_for_exactly_those_figures(store, first_filed):
