@@ -1,8 +1,8 @@
 """The paid run: four Mistral models, two ways of asking, the same 500 questions.
 
     uv run python -m tieout.study                    # shows what it would cost and sends nothing
-    uv run python -m tieout.study --limit 20         # asks the first 10 questions, then stops
-    uv run python -m tieout.study --limit 20 --rest  # asks the others
+    uv run python -m tieout.study --limit 80         # asks the first 10 questions, then stops
+    uv run python -m tieout.study --limit 80 --rest  # asks the others
     uv run python -m tieout.study --report           # shows the results so far and sends nothing
 
 `--limit` is in US dollars and covers the whole study, so a run that continues
@@ -104,9 +104,9 @@ def prices() -> str:
     return "\n".join([
         "US dollars per million tokens:", "", f"  {'model':<20}{'input':>8}{'seen before':>13}{'output':>8}",
         *(f"  {m:<20}{p.input:>8}{p.cached:>13}{p.output:>8}" for m, p in PRICES.items()), "",
-        "NOT CONFIRMED: these prices come from search excerpts, not from Mistral's own page. The expected cost and",
-        "the limit are only right if they are. Compare them with Mistral's price list before you start, and correct",
-        "them in src/tieout/recording.py if they differ.", ""])
+        "NOT CONFIRMED: these prices come from search excerpts, not from Mistral's own page, and for mistral-large-4",
+        "the sources disagree. The expected cost and the limit are only right if the prices are. Compare them with",
+        "Mistral's price list before you start, and correct them in src/tieout/recording.py if they differ.", ""])
 
 
 class Budget:

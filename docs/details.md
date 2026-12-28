@@ -81,7 +81,7 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/), a copy o
    uv run python -m tieout.study
    ```
 
-   It shows the prices it uses and the expected cost. The prices come from search excerpts and nobody has confirmed them, so compare them with Mistral's price list. If one differs, correct it in `src/tieout/recording.py`: the spending limit is only right if the prices are.
+   It shows the prices it uses and the expected cost, about $70 for the whole study. Most of that is for reading: each question comes with every figure of the company, some 36,000 tokens (pieces of text, the unit Mistral charges by). The prices come from search excerpts and nobody has confirmed them; for `mistral-large-4`, which makes up three quarters of the cost, the sources disagree by a factor of two and the program uses the higher price. Compare them with Mistral's price list. If one differs, correct it in `src/tieout/recording.py`: the spending limit is only right if the prices are.
 
 2. **Give it your key**, for this terminal only. Paste it after this command and press Enter; it does not show on the screen:
 
@@ -94,7 +94,7 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/), a copy o
 3. **Ask the first 10 questions**, with the most you want the whole study to cost, in US dollars:
 
    ```bash
-   uv run python -m tieout.study --limit 20
+   uv run python -m tieout.study --limit 80
    ```
 
    It asks each model 10 questions in each way, 80 in all, and stops. Now it knows how long the replies are, so it shows a better expected cost and how long the rest should take. Look at the "Unreadable" column: if many replies could not be read, find out why before you go on.
@@ -102,7 +102,7 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/), a copy o
 4. **Ask the rest.** The limit covers everything since step 3, so it does not start again from zero:
 
    ```bash
-   uv run python -m tieout.study --limit 20 --rest
+   uv run python -m tieout.study --limit 80 --rest
    ```
 
 You can stop at any time with Ctrl-C, close the laptop or lose the connection. The same command goes on where it stopped and pays for no recorded reply twice. When all 4,000 replies are in, it writes the report to `results/study.md`. Commit that file and the replies, which are in `results/study/`. To see the results so far without sending anything, use `--report`.

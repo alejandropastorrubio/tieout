@@ -27,14 +27,17 @@ class Price:
     output: float
 
 
-# NOT CONFIRMED. These come from search excerpts of Mistral's documentation, read on 28 December
-# 2026; the page itself was not opened. The expected cost, the spending limit and the cost in the
-# report all rest on them, so compare them with Mistral's price list before the paid run.
+# NOT CONFIRMED. These come from search excerpts read on 28 December 2026; Mistral's own page was not
+# opened. For mistral-large-4 the sources disagree: a list price of 1.36, 0.14 and 4.18, or half of it,
+# which was a launch offer in October and is still shown in December. The higher one is used, because a
+# price that is too high ends the run early and one that is too low goes over the limit. The expected
+# cost, the limit and the cost in the report all rest on this table, so compare it with Mistral's price
+# list before the paid run.
 PRICES = {
     "ministral-3b-2512": Price(0.10, 0.01, 0.10),
     "mistral-5-nano": Price(0.105, 0.0125, 0.30),
     "mistral-5-flash": Price(0.21, 0.025, 0.60),
-    "mistral-large-4": Price(0.70, 0.07, 2.10),
+    "mistral-large-4": Price(1.36, 0.14, 4.18),
 }
 
 FIELDS = {
