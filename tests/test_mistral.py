@@ -15,7 +15,8 @@ from tieout.exam import Answer
 from tieout.mistral import KEY, TRIES, URL, ApiError, MistralModel, parse, post, read
 from tieout.model import Unreadable
 
-FAKE = "Zq8vfake0123456789pA1eUi"
+# No four characters in a row are hexadecimal, or a memory address in a repr could hold them by chance.
+FAKE = "Zq8vWxKyTjRnPmHsLgVuQzXk"
 GOOD = {"value": 0.5, "op": "ratio", "cites": ["a", "b"]}
 
 
