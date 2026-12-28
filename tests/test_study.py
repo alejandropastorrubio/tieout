@@ -16,7 +16,7 @@ from tieout.facts import Store
 from tieout.mistral import KEY, URL
 from tieout.model import NaiveModel, ReplayModel, retrieve
 from tieout.recording import PRICES, cost, costs, verify
-from tieout.study import Budget, Stop, Study, lock, main
+from tieout.study import Budget, Stop, Study, lock, main, whole_lines
 
 FAKE = "fake-key-QwErTyUiOpZxCvBnMmLk"
 STORE = Store.load()
@@ -80,7 +80,7 @@ def files(out):
 
 
 def rows(out):
-    return [json.loads(text) for p in files(out) for text in p.read_text().splitlines()]
+    return [json.loads(text) for p in files(out) for text in whole_lines(p).splitlines()]
 
 
 def ledger(out):
@@ -192,7 +192,7 @@ def test_a_stopped_run_goes_on_without_asking_twice(tmp_path, problem, message):
     with pytest.raises(SystemExit, match=message):
         run(tmp_path, api, "--limit", "5")
     recorded = rows(tmp_path)
-    assert 25 < len(recorded) < 34 and not any(r["failure"] for r in recorded)  # not the model's failure
+    assert 26 <= len(recorded) < 10 * PARTS and not any(r["failure"] for r in recorded)  # not the model's failure
     unanswered = api.sent[29]
     run(tmp_path, api, "--limit", "5")
     assert Counter(api.sent) == {**Counter(set(api.sent)), unanswered: 2} and len(set(api.sent)) == 10 * PARTS

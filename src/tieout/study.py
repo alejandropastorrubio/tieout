@@ -25,7 +25,7 @@ import sys
 import threading
 import time
 import urllib.error
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 from typing import Callable
 
@@ -259,31 +259,39 @@ class Study:
 
     def run(self, questions: list[Question], budget: Budget, open_url: Callable, say: Callable[[str], None]) -> None:
         """Asks what is left of `questions`. Raises Stop, ApiError or KeyboardInterrupt if it ends before."""
-        stopping = threading.Event()
+        stopping, why = threading.Event(), []
+
+        def stop(reason: BaseException) -> None:
+            if not stopping.is_set():
+                why.append(reason)
+                stopping.set()
+                say("Stopping. Waiting for the last replies. Ctrl-C now would lose them, and they may be billed all the same.")
 
         def work(asked: str) -> None:
-            for way in self.ways:
-                left = self.left((asked, way), questions)
-                for n, q in enumerate(left, 1):
-                    if stopping.is_set():
-                        return
-                    self._ask(asked, way, q, budget, open_url, stopping, say)
-                    if n % 50 == 0 or n == len(left):
-                        say(f"{asked}, {way}: {n} of {len(left)} asked. Spent ${budget.total:,.2f} of ${budget.limit:,.2f}.")
+            try:
+                for way in self.ways:
+                    left = self.left((asked, way), questions)
+                    for n, q in enumerate(left, 1):
+                        if stopping.is_set():
+                            return
+                        self._ask(asked, way, q, budget, open_url, stopping, say)
+                        if n % 50 == 0 or n == len(left):
+                            say(f"{asked}, {way}: {n} of {len(left)} asked. "
+                                f"Spent ${budget.total:,.2f} of ${budget.limit:,.2f}.")
+            except BaseException as e:  # raised again below, once the other models have stopped too
+                stop(e)
 
         pool = ThreadPoolExecutor(len(PRICES))
         try:
-            for done in as_completed([pool.submit(work, asked) for asked in PRICES]):
-                done.result()
-        except BaseException:
-            stopping.set()
-            say("Stopping. Waiting for the last replies. Ctrl-C now would lose them, and they may be billed all the same.")
-            raise
-        finally:
-            try:
-                pool.shutdown()
-            except KeyboardInterrupt:  # Ctrl-C a second time. What is set aside for the open requests stays counted
-                os._exit(130)
+            wait([pool.submit(work, asked) for asked in PRICES])
+        except KeyboardInterrupt as e:
+            stop(e)
+        try:
+            pool.shutdown()
+        except KeyboardInterrupt:  # a second time. What is set aside for the open requests stays counted
+            os._exit(130)
+        if why:
+            raise why[0]
 
     def _ask(self, asked: str, way: str, q: Question, budget: Budget, open_url: Callable,
              stopping: threading.Event, say: Callable[[str], None]) -> None:
@@ -302,21 +310,21 @@ class Study:
                     budget.settle(requests.pop(), 0.0)
                 raise
 
-        def wait(seconds):
+        def pause(seconds):
             if stopping.wait(seconds):
                 raise Stop
 
-        model = MistralModel(asked, self.ways[way], send=lambda payload: mistral.post(payload, send, wait))
+        model = MistralModel(asked, self.ways[way], send=lambda payload: mistral.post(payload, send, pause))
         facts, started = retrieve(self.store, q), time.monotonic()
-        for pause in (*PAUSES, None):
+        for seconds in (*PAUSES, None):
             try:
                 reply = model.ask(q.text, facts)
                 break
             except ApiError as e:
-                if e.status not in mistral.BUSY or pause is None:
+                if e.status not in mistral.BUSY or seconds is None:
                     raise
-                say(f"{asked}: the API is busy (HTTP {e.status}). Asking again in {pause // 60} min.")
-                wait(pause)
+                say(f"{asked}: the API is busy (HTTP {e.status}). Asking again in {seconds // 60} min.")
+                pause(seconds)
         append(self.path(asked, way), line(q, reply, asked, way, model.request(q.text, facts), self.exam,
                                            time.monotonic() - started))
         budget.settle(requests.pop(), cost(asked, reply.prompt_tokens, reply.completion_tokens, reply.cached_tokens))
