@@ -132,12 +132,11 @@ def build(store: Store, seed: int = 7, per_kind: int = 100) -> list[Question]:
                     add("growth", cik, (metric,), (end, prev), today, "growth")
                 if metric in ("net income", "operating income"):
                     add("margin", cik, (metric, "revenue"), (end,), today, "ratio")
-                first = min(f.filed for f in store.facts if f.cik == cik and f.metric == metric and f.end == end)
+                figures = store.figures(cik, metric, end)
+                first = min(f.filed for f in figures)
                 day_before = (date.fromisoformat(first) - timedelta(days=1)).isoformat()
                 add("too early", cik, (metric,), (end,), day_before, "value")
-                for f in store.facts:
-                    if (f.cik, f.metric, f.end) != (cik, metric, end):
-                        continue
+                for f in figures:
                     before = (date.fromisoformat(f.filed) - timedelta(days=1)).isoformat()
                     old, new = store.lookup(cik, metric, end, before), store.lookup(cik, metric, end, f.filed)
                     if old and new and not close("value", old.value, new.value) and new.id == f.id:
