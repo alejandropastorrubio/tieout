@@ -17,12 +17,13 @@ import os
 import time
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable
 
 from .exam import Answer
 from .facts import Fact
 from .model import Unreadable, is_number
+from .prompts import in_our_terms
 
 URL = "https://api.mistral.ai/v1/chat/completions"
 KEY = "MISTRAL_API_KEY"
@@ -82,7 +83,13 @@ class MistralModel:
                                     "json_schema": {"name": "answer", "schema": SCHEMA, "strict": True}}}
 
     def ask(self, question: str, facts: list[Fact]) -> Reply:
-        return read(self._send(self.request(question, facts)))
+        reply = read(self._send(self.request(question, facts)))
+        if reply.answer:  # the model answers in the terms of the table it was shown
+            answer = in_our_terms(reply.answer, facts)
+            if answer.value is not None and not is_number(answer.value):  # too large once it is in dollars
+                return replace(reply, answer=None, failure="the value is not a number")
+            reply = replace(reply, answer=answer)
+        return reply
 
     def answer(self, question: str, facts: list[Fact]) -> Answer:
         reply = self.ask(question, facts)
