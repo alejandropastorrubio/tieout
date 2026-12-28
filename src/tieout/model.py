@@ -32,6 +32,10 @@ class Model(Protocol):
     def answer(self, question: str, facts: list[Fact]) -> Answer: ...
 
 
+class Unreadable(ValueError):
+    """The model replied, but there is no answer to read in it. Not a wrong number and not a refusal."""
+
+
 def retrieve(store: Store, q: Question) -> list[Fact]:
     """Every figure the store holds for the company asked about, from every filing.
 
@@ -133,7 +137,7 @@ class NaiveModel:
         return _answer(scope.op, found)
 
 
-def _is_number(value: object) -> bool:
+def is_number(value: object) -> bool:
     """True for a finite number. JSON as Python reads it also allows true, NaN, Infinity and integers no float can hold."""
     return type(value) in (int, float) and abs(value) <= sys.float_info.max
 
@@ -160,7 +164,7 @@ class ReplayModel:
                 raise ValueError(f"line {n}: the question must be a string")
             if question in answers:
                 raise ValueError(f"line {n} records a question a second time: {question}")
-            if value is not None and not _is_number(value):
+            if value is not None and not is_number(value):
                 raise ValueError(f"line {n}: the value must be a number or null: {question}")
             if not isinstance(cites, list) or not all(isinstance(c, str) for c in cites):
                 raise ValueError(f"line {n}: cites must be a list of strings: {question}")
