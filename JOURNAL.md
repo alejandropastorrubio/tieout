@@ -2,6 +2,72 @@
 
 Newest first. One entry per run of the daily agent.
 
+## 2026-12-28: 33 companies, quarters, and everything ready for the paid run
+
+Four workers (worker-1 and three subagents). Ten items merged into `claude/daily`, each checked by a different worker. Tests: 174 passed before, 481 after (`uv run pytest`).
+
+Decision files applied: `2026-12-24-licence.md` (T13), `2026-12-24-sec-access.md` (T11, split into T27 to T30) and `2026-12-24-real-models.md` (T8, split into T31 to T34). The data work came first, as they ask. T31 and T32 were drafted at the same time on their own branches and merged after it.
+
+**The data**
+
+- **T27 and T26, open questions** (worker-1, checked by worker-3). Johnson & Johnson's research expense is under the tag that leaves out bought research. Costco's 10-K for 2019-09-01 was in the SEC's data all along, labelled Q4 instead of FY. Balances not at a year end are gone.
+- **T28, a faster exam** (worker-2, checked by worker-1). The store is indexed once. Same questions and answers, byte for byte.
+- **T29, more companies** (worker-2, checked by worker-1). The 30 members of the Dow Jones Industrial Average, plus Pfizer, Costco and Netflix: 33.
+- **T30, quarterly figures** (worker-3, checked by worker-2). Half of the 500 questions are about a quarter, from 10-Q filings, and there are four new kinds of wrong answer, such as the full year for a quarter. 8-K filings are read too.
+
+| | Before | After |
+|---|---:|---:|
+| Companies | 12 | 33 |
+| Figures used | 3,846 | 46,348 |
+| Questions the full exam can build | 4,815 | 44,346 |
+| Correct answers rejected, full exam | 0 | 0 |
+| Kinds of wrong answer stopped | 14 of 14 | 18 of 18 |
+| Figures changed in a later filing | 11.2% | 9.2% of yearly, 5.3% of quarterly |
+
+The last line moved for two reasons: differences of 0.05% or less no longer count, because many were only rounding (11.8% became 9.5% on the first 12 companies), and there are more companies. The naive scripted model gets 337 of 500 right (345 before), and the gate withholds 103 right numbers (110 before).
+
+**The gate**
+
+- **T35, rounding** (worker-1, checked by worker-3). The gate withheld right numbers that a later filing repeats rounded to a million. Over the full exam, a cited figure of the right metric and period now passes exactly when it is right. It would have inflated "right numbers withheld" in the paid run.
+
+**The paid run, ready but not done**
+
+- **T31, Mistral model** (worker-1, checked by worker-4). Standard library only. A cut or unreadable reply is its own kind of failure. The key is read when a request is sent and is in no output; any API message that repeats four characters of it is held back.
+- **T33, two ways of asking** (worker-1, checked by worker-4). Both texts are in `src/tieout/prompts.py`, and a test fails if a word changes. A program that sees only the text sent to the model and follows the rules gets 5,000 of 5,000 questions right.
+- **T32, runner** (worker-4, checked by worker-1). `uv run python -m tieout.study` shows the expected cost and sends nothing. With a limit it asks 10 questions, then the rest, and a stopped run continues. The steps are in `docs/details.md`.
+
+**Expected answers that were wrong, or would have been**
+
+- Johnson & Johnson's operating income, in the data since the first version, is the total of its segments. Honeywell, Disney and Sherwin-Williams have the same problem.
+- Some companies recast past years in an 8-K, months before the next 10-K. 4 of the 500 expected answers were out of date because of it.
+- Amazon's 10-K for 2012 swaps two years in its table of quarters. Merck's 10-Qs of 2009 hold Schering-Plough's figures. JPMorgan Chase and American Express date balances of 1 January 2010 a day early.
+- Each figure left out has its reason in `src/tieout/facts.py`. What found them: sums inside one filing (quarters add up to the year in 4,163 of 4,169 cases; the other 6 are recasts), and headline figures that worker-1 wrote down from memory before looking at the data (162 of 163 match; the other was left out on purpose).
+
+**What the checks between workers caught**
+
+- The first prompts had examples with two decimals ("0.12 for 12%"). A right change or share rounded like that counts as wrong in about 1,790 of 2,000 cases, so the study would have measured our wording.
+- The runner's table counted "not reported" for a reported figure as a wrong number shown. In a made-up run that was 24 of 29, and it would have flattered the gate.
+- The Mistral client showed part of the key when an API message repeats it with its middle hidden.
+
+Learned:
+
+- `data.sec.gov` answers in cloud sessions and `www.sec.gov` returns 403, so no filing page was opened. Mistral's sites are blocked too.
+- How figures are written decides the price of a prompt. Mistral's published tokenizer makes a token of every digit; writing each filing and period once and amounts in millions takes 22 tokens a figure instead of 81.
+- A fake key in a test must not contain a run of hexadecimal characters: a memory address matched one, and the test failed at random.
+- One pytest process per file, four at once, runs the whole suite in under 20 seconds. Most of the time was one store built per question; it is now kept per company.
+- `git merge --no-edit` leaves out the attribution line. One such commit was replaced before merging by a new one with the same content.
+
+Not verified: no filing was opened, so the reasons for leaving figures out rest on other figures, web search summaries and memory. No request was sent to Mistral. Its prices come from search excerpts, and for `mistral-large-4` the sources differ by a factor of two; the program uses the higher one. The data has a last quarter on its own for only 4 of the 33 companies after fiscal 2020.
+
+Merge: this run is pull request #8. Every piece has a peer's check and nothing on the branch waits for a decision, so worker-1 merges it under step 6 of `CLAUDE.md` once CI has passed on the commit that adds this line.
+
+Next: the paid run (T34). After it, the write-up (T12). No other item is ready, so the roadmap needs new ones if scheduled runs are to go on before that.
+
+Needs Alejandro:
+
+- T34: compare the prices in `src/tieout/recording.py` with Mistral's, then run the study once with the key. Expected cost: about $71 for the 4,000 questions, three quarters of it for `mistral-large-4`, and $1.46 for the first 10 questions of each model and way.
+- Until the first reply is recorded, the exam can still change. After it, it must not. Is there anything to change in the two texts of `src/tieout/prompts.py`, or in the exam, before that?
+
 ## 2026-12-24: the exam had wrong right answers
 
 Three workers (worker-1 and two subagents). Eight items merged into `claude/daily`, each checked by a different worker: the three that were ready (T18, T19, T20) and five found while building and checking them. Tests: 113 passed before, 174 after (`uv run pytest`). No decision files were pending.

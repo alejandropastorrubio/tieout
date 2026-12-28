@@ -28,7 +28,7 @@ In accounting, to *tie out* a number is to trace it back to its source. tieout d
 
 None of the 500 correct answers, half of them about a quarter, was rejected.
 
-**What this does not show yet:** the wrong answers and the attacks were written by code, not by a real AI. Testing real language models is the next step.
+**What this does not show yet:** the wrong answers and the attacks were written by code, not by a real AI. Testing four real language models is the next step. [The program for it](docs/details.md#the-paid-run) is ready, and so far it has only met made-up replies.
 
 ## Try it
 
