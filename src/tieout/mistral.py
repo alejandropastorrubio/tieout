@@ -161,7 +161,10 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def post(payload: dict, open_url=urllib.request.build_opener(_NoRedirect).open, sleep=time.sleep) -> dict:
+open_url = urllib.request.build_opener(_NoRedirect).open
+
+
+def post(payload: dict, open_url=open_url, sleep=time.sleep) -> dict:
     """Sends one request, and again while the API is busy, waiting longer each time."""
     key = os.environ.get(KEY, "").strip()
     if not key:

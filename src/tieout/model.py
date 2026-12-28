@@ -10,7 +10,8 @@ returns an `Answer`. It never sees `Question.scope` or `Question.expected`.
   period, as a careless analyst would, so an evaluation has mistakes to count.
 * `ReplayModel` replays answers recorded earlier, one JSON object per line with
   `question`, `value`, `op` and `cites`, so a run of a paid model can be checked
-  again offline.
+  again offline. A line can also have a `failure`, for a reply that could not be
+  read; replaying it raises `Unreadable`, as the model did.
 
 Record the scripted model's answers and replay them:
 
@@ -133,14 +134,20 @@ def is_number(value: object) -> bool:
 class ReplayModel:
     """Gives back recorded answers. A question that was not recorded is an error, not a guess."""
 
-    def __init__(self, answers: dict[str, Answer]):
-        self.answers = answers
+    def __init__(self, answers: dict[str, Answer | None], rows: dict[str, dict] | None = None):
+        self.answers = answers  # None for a reply that could not be read, which is not Answer(None)
+        self.rows = rows or {}  # each line as it was recorded, by question
 
     @classmethod
     def load(cls, path: Path) -> "ReplayModel":
         """Reads a recording. A line that could not be scored as it stands is a ValueError that names the line."""
-        answers: dict[str, Answer] = {}
-        for n, line in enumerate(Path(path).read_text().splitlines(), 1):
+        return cls.read(Path(path).read_text())
+
+    @classmethod
+    def read(cls, text: str) -> "ReplayModel":
+        answers: dict[str, Answer | None] = {}
+        rows: dict[str, dict] = {}
+        for n, line in enumerate(text.splitlines(), 1):
             if not line.strip():
                 continue
             try:
@@ -156,11 +163,18 @@ class ReplayModel:
                 raise ValueError(f"line {n}: the value must be a number or null: {question}")
             if not isinstance(cites, list) or not all(isinstance(c, str) for c in cites):
                 raise ValueError(f"line {n}: cites must be a list of strings: {question}")
-            answers[question] = Answer(value, op, tuple(cites))
-        return cls(answers)
+            failure = row.get("failure")
+            if failure is not None and (not isinstance(failure, str) or not failure or value is not None):
+                raise ValueError(f"line {n}: a failure must be a text, on a line with no value: {question}")
+            answers[question] = None if failure else Answer(value, op, tuple(cites))
+            rows[question] = row
+        return cls(answers, rows)
 
     def answer(self, question: str, facts: list[Fact]) -> Answer:
-        return self.answers[question]
+        answer = self.answers[question]
+        if answer is None:
+            raise Unreadable(self.rows[question]["failure"])
+        return answer
 
 
 def record(questions: Iterable[Question], answers: Iterable[Answer], path: Path) -> None:

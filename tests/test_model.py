@@ -5,7 +5,7 @@ import pytest
 from tieout.exam import Answer, build, is_correct
 from tieout.facts import Store
 from tieout.gate import check
-from tieout.model import ReplayModel, ScriptedModel, ask, record, retrieve
+from tieout.model import ReplayModel, ScriptedModel, Unreadable, ask, record, retrieve
 
 
 @pytest.fixture(scope="module")
@@ -66,6 +66,17 @@ def test_load_accepts_numbers_refusals_and_blank_lines(tmp_path):
         "Q?": Answer(1.5, "value", ("a/b/c",)), "Whole?": Answer(-3, "value", ("a/b/c",)), "None?": Answer(None)}
 
 
+def test_a_reply_that_could_not_be_read_is_not_replayed_as_not_reported(tmp_path):
+    path = tmp_path / "answers.jsonl"
+    refused = ROW | {"question": "Refused?", "value": None, "cites": [], "failure": None}
+    cut = ROW | {"question": "Cut?", "value": None, "cites": [], "failure": "cut off before the end"}
+    path.write_text(json.dumps(refused) + "\n" + json.dumps(cut) + "\n")
+    replay = ReplayModel.load(path)
+    assert replay.answer("Refused?", []) == Answer(None)
+    with pytest.raises(Unreadable, match="cut off before the end"):
+        replay.answer("Cut?", [])
+
+
 @pytest.mark.parametrize("line, message", [
     (json.dumps(ROW), r"line 2 records a question a second time: Q\?"),
     (json.dumps(ROW | {"value": 2.5}), r"line 2 records a question a second time: Q\?"),
@@ -73,6 +84,9 @@ def test_load_accepts_numbers_refusals_and_blank_lines(tmp_path):
       for v in ("12", "", True, [1.0], {}, float("nan"), float("inf"), 10**400)),
     *((json.dumps(ROW | {"question": "R?", "cites": c}), r"line 2: cites must be a list of strings: R\?")
       for c in ("a/b/c", None, [["a/b/c"]], [5], [None], {"a/b/c": 1})),
+    *((json.dumps(ROW | {"question": "R?", "value": None, "failure": f}), "line 2: a failure must be a text")
+      for f in ("", False, 1, ["cut"])),
+    (json.dumps(ROW | {"question": "R?", "failure": "cut off"}), "line 2: a failure must be a text, on a line with no value"),
     (json.dumps(ROW | {"question": ["R?"]}), "line 2: the question must be a string"),
     *((text, "line 2 is not a JSON object with question, value, op and cites")
       for text in ("hello", "[1, 2]", '"text"', "7", "null", '{"question": "R?", "value": 1}', '{"question": ')),
