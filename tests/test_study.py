@@ -267,10 +267,12 @@ def test_a_request_without_an_answer_counts_at_the_most_it_could_cost(tmp_path, 
 
 
 def test_it_waits_for_a_busy_api_and_stops_if_it_stays_busy(tmp_path, capsys):
-    api = Api(lambda n, q: http_error(429) if n <= 40 else None)  # more than one question tries before it pauses
+    tries = mistral.TRIES + 1  # one more than for a single request, so it has to pause
+    nano = lambda: [m for m, _, _ in api.sent if m == "mistral-5-nano"]
+    api = Api(lambda n, q: http_error(429) if api.sent[-1][0] == "mistral-5-nano" and len(nano()) <= tries else None)
     run(tmp_path, api, "--limit", "5")
-    assert "the API is busy (HTTP 429)" in capsys.readouterr().out
-    assert len(rows(tmp_path)) == 10 * PARTS and len(api.sent) == 10 * PARTS + 40
+    assert "mistral-5-nano: the API is busy (HTTP 429)" in capsys.readouterr().out
+    assert len(rows(tmp_path)) == 10 * PARTS and len(api.sent) == 10 * PARTS + tries
     busy = Api(lambda n, q: http_error(429))
     with pytest.raises(SystemExit, match="HTTP 429"):
         run(tmp_path, busy, "--limit", "5", "--rest")

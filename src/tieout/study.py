@@ -166,10 +166,10 @@ class Budget:
 
 def rough_tokens(messages: list[dict]) -> float:
     """Mistral's published tokenizer makes a token of every digit. In lists of figures, what is left
-    comes to about one token for every two characters."""
+    comes to about one token for every three characters."""
     text = json.dumps(messages, ensure_ascii=False)
     digits = sum(map(text.count, "0123456789"))
-    return digits + (len(text) - digits) / 2
+    return digits + (len(text) - digits) / 3
 
 
 # The study
