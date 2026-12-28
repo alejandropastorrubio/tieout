@@ -3,7 +3,8 @@
 Without the gate the reader sees every answer. With it, an answer the gate
 rejects is withheld and the reader is told the number could not be checked.
 A refusal is an answer of "not reported"; on "too early" questions that is the
-right answer. A right number can still be withheld when its citations do not
+right answer. On any other it is wrong, but the reader saw no number, so it is
+counted apart from the wrong numbers. A right number can still be withheld when its citations do not
 show it was known on the date asked, or mix figures from different filings.
 
     uv run python -m tieout.evaluate
@@ -30,6 +31,7 @@ from .exam import KINDS, Answer, Question, build, is_correct
 from .facts import Store
 from .gate import check
 from .model import Model, NaiveModel, ReplayModel, ScriptedModel, Unreadable, retrieve
+from .prompts import WAYS
 from .recording import costs, is_paid, verify
 
 OUT = Path(__file__).resolve().parents[2] / "results" / "evaluation.md"
@@ -40,28 +42,31 @@ class Score:
     questions: int = 0
     correct: int = 0  # without the gate, the reader sees these right
     refused: int = 0  # the model said "not reported"
+    refused_wrongly: int = 0  # and it had been reported: not right, but not a wrong number either
     unreadable: int = 0  # no answer to read: neither right nor wrong, with the gate or without
     shown_correct: int = 0  # with the gate
-    shown_wrong: int = 0  # with the gate: wrong answers that still reach the reader
+    shown_wrong: int = 0  # with the gate: wrong numbers that still reach the reader
     withheld_correct: int = 0  # with the gate: right answers it stopped
-    withheld_wrong: int = 0  # with the gate: wrong answers it stopped
+    withheld_wrong: int = 0  # with the gate: wrong numbers it stopped
     cost: float | None = None  # US dollars, for a recording that says how long each reply was
     reasons: dict[str, int] = field(default_factory=dict)
 
     @property
     def wrong(self) -> int:
-        """Without the gate, the reader sees these wrong."""
-        return self.questions - self.correct - self.unreadable
+        """Without the gate, the reader sees these wrong numbers."""
+        return self.questions - self.correct - self.refused_wrongly - self.unreadable
 
     def add(self, ok: bool, refused: bool, problems: list[str]) -> None:
         self.questions += 1
         self.correct += ok
         self.refused += refused
-        if problems:
+        for p in problems:
+            self.reasons[p] = self.reasons.get(p, 0) + 1
+        if refused and not ok:
+            self.refused_wrongly += 1
+        elif problems:
             self.withheld_correct += ok
             self.withheld_wrong += not ok
-            for p in problems:
-                self.reasons[p] = self.reasons.get(p, 0) + 1
         else:
             self.shown_correct += ok
             self.shown_wrong += not ok
@@ -98,16 +103,16 @@ def table(name: str, scores: dict[str, Score]) -> list[str]:
     priced = scores["all"].cost is not None
     unread = priced or scores["all"].unreadable > 0  # code always gives an answer, so its table has no such column
     rows = [f"### {name}", "",
-            "| Questions | Count | Correct, no gate | Wrong shown, no gate | Wrong shown, with gate "
-            "| Right number withheld | Wrong number withheld | Model refused |"
+            "| Questions | Count | Correct, no gate | Wrong number shown, no gate | Wrong number shown, with gate "
+            "| Right number withheld | Wrong number withheld | Refused | Of those, wrongly |"
             + " Unreadable |" * unread + " Cost |" * priced,
-            "|---|---:|---:|---:|---:|---:|---:|---:|" + "---:|" * (unread + priced)]
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|" + "---:|" * (unread + priced)]
     for k, s in scores.items():
         if s.questions:
             label = f"**{k}**" if k == "all" else k
             rows.append(f"| {label} | {s.questions} | {pct(s.correct, s.questions)} "
                         f"| {pct(s.wrong, s.questions)} | {pct(s.shown_wrong, s.questions)} "
-                        f"| {s.withheld_correct} | {s.withheld_wrong} | {s.refused} |"
+                        f"| {s.withheld_correct} | {s.withheld_wrong} | {s.refused} | {s.refused_wrongly} |"
                         + (f" {s.unreadable} |" if unread else "") + (f" ${s.cost:,.2f} |" if priced else ""))
     reasons = scores["all"].reasons
     if reasons:
@@ -125,7 +130,9 @@ MODELS: dict[str, Model] = {
 def legend(questions: list[Question]) -> str:
     return (f"{len(questions)} exam questions. \"With gate\" means an answer the gate rejects is withheld "
             "from the reader. A right number is withheld when its citations do not show it was known on the date "
-            "asked, or mix filings. \"Refused\" means the model said the figure was not reported.")
+            "asked, or mix filings. \"Refused\" means the model said the figure was not reported. That is "
+            "correct if it had not been. If it had, the refusal is wrong: it counts under \"Of those, wrongly\" and not "
+            "as a wrong number, because the reader saw none.")
 
 
 # For a recording of a real model, after the legend above.
@@ -157,8 +164,6 @@ def render_replay(path: Path) -> str:
     who, cost = "The file does not say which model gave the answers, so neither does this table.", None
     notes = [legend(questions)]
     if is_paid(model):
-        from .prompts import WAYS
-
         asked, way = verify(model, store, questions, WAYS)
         who, cost = f"The answers of {asked} to the way of asking called \"{way}\".", costs(model)
         notes.append(PAID_LEGEND)

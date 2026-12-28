@@ -2,16 +2,14 @@
 import email.message
 import io
 import json
-import sys
 import threading
-import types
 import urllib.error
 from collections import Counter
 
 import pytest
 
 from tieout import evaluate, mistral, study
-from tieout.exam import Answer, build
+from tieout.exam import Answer, build, is_correct
 from tieout.facts import Store
 from tieout.mistral import KEY, URL
 from tieout.model import NaiveModel, ReplayModel, retrieve
@@ -47,6 +45,12 @@ def http_error(code, text="no"):
     return urllib.error.HTTPError(URL, code, "reason", email.message.Message(), io.BytesIO(text.encode()))
 
 
+def said(a):
+    """An answer as a model writes it: amounts in millions, as in the table of figures it is shown."""
+    amount = a.value is not None and a.op == "value"
+    return json.dumps({"value": a.value / 1e6 if amount else a.value, "op": a.op, "cites": a.cites})
+
+
 class Api:
     """Answers from the exam, unless `reply` gives something else for request number n: a text for
     what the model writes, a dict to change the response, or an exception to raise."""
@@ -64,7 +68,7 @@ class Api:
         if isinstance(other, BaseException):
             raise other
         a = next(q.expected for q in EXAM if q.text == question)
-        text = other if isinstance(other, str) else json.dumps({"value": a.value, "op": a.op, "cites": a.cites})
+        text = other if isinstance(other, str) else said(a)
         prompt_tokens, completion_tokens = self.tokens(payload, len(request.data))
         body = {"model": payload["model"] + "-exact", "choices": [{"finish_reason": "stop", "message": {"content": text}}],
                 "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens}}
@@ -167,7 +171,7 @@ def test_a_line_holds_the_answer_and_what_it_took_to_get_it(tmp_path):
         if r["failure"]:
             assert (r["failure"], r["value"], r["text"]) == ("not JSON", None, "I think it was 5.")
         else:
-            assert Answer(r["value"], r["op"], tuple(r["cites"])) == q.expected
+            assert is_correct(q, Answer(r["value"], r["op"])) and tuple(r["cites"]) == q.expected.cites
     assert sum(bool(r["failure"]) for r in rows(tmp_path)) == 5 * PARTS
 
 
@@ -341,8 +345,7 @@ def careless(n, question):
         return '{"value": 12'
     if question == EXAM[7].text:
         return '{"value": null, "op": "value", "cites": []}'
-    a = NaiveModel().answer(question, retrieve(STORE, next(q for q in EXAM if q.text == question)))
-    return json.dumps({"value": a.value, "op": a.op, "cites": a.cites})
+    return said(NaiveModel().answer(question, retrieve(STORE, next(q for q in EXAM if q.text == question))))
 
 
 def test_the_report_counts_what_the_replies_were(tmp_path, monkeypatch, capsys):
@@ -351,23 +354,24 @@ def test_the_report_counts_what_the_replies_were(tmp_path, monkeypatch, capsys):
     run(tmp_path, api, "--limit", "5", "--rest")
     naive = evaluate.evaluate(NaiveModel(), STORE, [q for q in EXAM if q not in (EXAM[3], EXAM[7])])["all"]
     assert naive.wrong > 0 and naive.withheld_correct > 0  # so the numbers below say something
-    wrong = naive.wrong + 1  # "not reported" was wrong for the question it gave up on
+    assert EXAM[7].expected.value is not None  # so giving up on it was wrong, but no wrong number
     price = 20 * cost("mistral-large-4", 1000, 50)
     line = (f"| mistral-large-4 (in the replies: mistral-large-4-exact) | plain | 20 | {evaluate.pct(naive.correct, 20)} "
-            f"| {evaluate.pct(wrong, 20)} | 0 (0.0%) | {naive.withheld_correct} | {naive.refused + 1} | 1 | ${price:.2f} |")
+            f"| {evaluate.pct(naive.wrong, 20)} | 0 (0.0%) | {naive.withheld_correct} | {naive.refused + 1} "
+            f"| {naive.refused_wrongly + 1} | 1 | ${price:.2f} |")
     report = (tmp_path / "study.md").read_text()
     assert line in report and "| Unreadable | Cost |" in report
 
     # One file of the study, with the command for any recording.
     capsys.readouterr()
     monkeypatch.setattr(evaluate, "build", lambda store: EXAM)
-    monkeypatch.setitem(sys.modules, "tieout.prompts", types.SimpleNamespace(WAYS=WAYS))
+    monkeypatch.setattr(evaluate, "WAYS", WAYS)
     path = tmp_path / "study" / "mistral-large-4.plain.jsonl"
     evaluate.main(["--replay", str(path)])
     printed = capsys.readouterr().out
     assert "The answers of mistral-large-4 to the way of asking called \"plain\"." in printed
-    assert f"| **all** | 20 | {evaluate.pct(naive.correct, 20)} | {evaluate.pct(wrong, 20)} |" in printed
-    assert f"| {naive.refused + 1} | 1 | ${price:.2f} |" in printed
+    assert f"| **all** | 20 | {evaluate.pct(naive.correct, 20)} | {evaluate.pct(naive.wrong, 20)} |" in printed
+    assert f"| {naive.refused + 1} | {naive.refused_wrongly + 1} | 1 | ${price:.2f} |" in printed
     monkeypatch.setattr(evaluate, "build", lambda store: EXAM[1:])
     with pytest.raises(SystemExit, match="recorded with another exam"):
         evaluate.main(["--replay", str(path)])

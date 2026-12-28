@@ -35,6 +35,7 @@ from .exam import Question, build
 from .facts import Store
 from .mistral import ApiError, MistralModel, Prompt
 from .model import ReplayModel, retrieve
+from .prompts import WAYS
 from .recording import PRICES, cost, costs, exam_id, line, verify
 
 OUT = Path(__file__).resolve().parents[2] / "results"
@@ -247,7 +248,9 @@ class Study:
             out.append(f"  {part[0]:<20}{part[1]:<16}{done:>12}" + "".join(f"{'$' + format(x, ',.2f'):>10}" for x in each))
         out += [f"  {'expected cost':<48}" + "".join(f"{'$' + format(x, ',.2f'):>10}" for x in sums), ""]
         if self.first_left():
-            out.append(f"Until the first {len(self.first)} questions are in, the length of a reply is a guess ({GUESS:,} tokens).")
+            sent = sum(self.rough.values()) / len(self.rough)
+            out.append(f"Until the first {len(self.first)} questions are in, this rests on a guess: about {sent:,.0f} tokens to send for "
+                       f"each\nquestion, with every figure of the company, and {GUESS:,} in each reply.")
         elif hours := self.hours():
             out.append(f"The rest should take about {hours:.1f} hours, if it goes as fast as so far.")
         lost = sum(budget.set_aside.values())
@@ -333,8 +336,9 @@ class Study:
 
     def summary(self) -> tuple[list[str], list[str]]:
         """The table of the study, and one table per model and way of asking with every kind of question."""
-        rows = ["| Model | Way of asking | Answers | Right | Wrong shown, no gate | Wrong shown, with gate "
-                "| Right number withheld | Refused | Unreadable | Cost |", "|---|---|" + "---:|" * 8]
+        rows = ["| Model | Way of asking | Answers | Correct, no gate | Wrong number shown, no gate "
+                "| Wrong number shown, with gate | Right number withheld | Refused | Of those, wrongly | Unreadable | Cost |",
+                "|---|---|" + "---:|" * 9]
         details = []
         for part, recording in self.recordings.items():
             if not recording.rows:
@@ -346,7 +350,7 @@ class Study:
             name = part[0] if names == [part[0]] else f"{part[0]} (in the replies: {', '.join(names)})"
             rows.append(f"| {name} | {part[1]} | {s.questions} | {pct(s.correct, s.questions)} "
                         f"| {pct(s.wrong, s.questions)} | {pct(s.shown_wrong, s.questions)} | {s.withheld_correct} "
-                        f"| {s.refused} | {s.unreadable} | ${s.cost:,.2f} |")
+                        f"| {s.refused} | {s.refused_wrongly} | {s.unreadable} | ${s.cost:,.2f} |")
             details += ["", *table(f"{part[0]}, {part[1]}", scores)]
         return rows, details
 
@@ -369,7 +373,7 @@ def dollars(text: str) -> float:
     return value
 
 
-def main(argv: list[str], exam: tuple[Store, list[Question]] | None = None, ways: dict[str, Prompt] | None = None,
+def main(argv: list[str], exam: tuple[Store, list[Question]] | None = None, ways: dict[str, Prompt] = WAYS,
          out: Path = OUT, open_url: Callable = mistral.open_url) -> None:
     parser = argparse.ArgumentParser(
         prog="python -m tieout.study", formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -387,8 +391,6 @@ def main(argv: list[str], exam: tuple[Store, list[Question]] | None = None, ways
         parser.error("--report sends nothing, so it goes alone")
     if args.rest and not args.limit:
         parser.error("--rest needs a spending limit: --limit DOLLARS")
-    if ways is None:
-        from .prompts import WAYS as ways
     store = exam[0] if exam else Store.load()
     questions = exam[1] if exam else build(store)
     held = None
@@ -398,6 +400,8 @@ def main(argv: list[str], exam: tuple[Store, list[Question]] | None = None, ways
         _main(args, Study(store, questions, ways, out / "study"), out / "study.md", open_url)
     except (Stop, OSError, ValueError) as e:
         sys.exit(f"Stopped: {e}")
+    except KeyboardInterrupt:  # before the first request; later ones end in `_main`
+        sys.exit("Stopped: you pressed Ctrl-C")
     finally:
         if held:
             held.close()

@@ -3,7 +3,7 @@ import json
 import pytest
 
 from tieout.evaluate import OUT, Score, evaluate, main, render, table
-from tieout.exam import build
+from tieout.exam import Answer, build
 from tieout.facts import Store
 from tieout.model import NaiveModel, ScriptedModel, Unreadable, ask, record
 
@@ -20,7 +20,7 @@ def questions(store):
 
 def test_counts_add_up(store, questions):
     for s in evaluate(NaiveModel(), store, questions).values():
-        assert s.shown_correct + s.shown_wrong + s.withheld_correct + s.withheld_wrong == s.questions
+        assert s.shown_correct + s.shown_wrong + s.withheld_correct + s.withheld_wrong + s.refused_wrongly == s.questions
         assert s.shown_correct + s.withheld_correct == s.correct
 
 
@@ -91,18 +91,41 @@ class Mumbling:
         return NaiveModel().answer(question, facts)
 
 
+class Timid:
+    """`NaiveModel`, except that it says "not reported" to every third question."""
+
+    def __init__(self):
+        self.n = 0
+
+    def answer(self, question, facts):
+        self.n += 1
+        return Answer(None) if self.n % 3 == 0 else NaiveModel().answer(question, facts)
+
+
+def test_a_wrong_refusal_is_not_a_wrong_number(store, questions):
+    s, asked = evaluate(Timid(), store, questions)["all"], questions[2::3]
+    numbers = evaluate(NaiveModel(), store, [q for n, q in enumerate(questions, 1) if n % 3])["all"]
+    reported = sum(q.expected.value is not None for q in asked)
+    assert 0 < reported < len(asked) and numbers.refused == 0 and numbers.wrong > 0
+    assert (s.refused, s.refused_wrongly) == (len(asked), reported)
+    assert (s.wrong, s.shown_wrong, s.withheld_wrong) == (numbers.wrong, 0, numbers.withheld_wrong)
+    assert s.correct == numbers.correct + len(asked) - reported
+    assert s.reasons["says not reported, but it was"] == reported  # the gate stops them all
+
+
 def test_unreadable_replies_are_neither_wrong_nor_refused(store, questions):
     cost = {q.text: 0.01 for q in questions}
     scores, rest = evaluate(Mumbling(), store, questions, cost), [q for n, q in enumerate(questions, 1) if n % 5]
     s, readable = scores["all"], evaluate(NaiveModel(), store, rest)["all"]
     assert (s.questions, s.unreadable) == (len(questions), len(questions) // 5)
-    for count in ("correct", "wrong", "refused", "shown_correct", "shown_wrong", "withheld_correct", "withheld_wrong", "reasons"):
+    for count in ("correct", "wrong", "refused", "shown_correct", "shown_wrong", "withheld_correct", "withheld_wrong",
+                  "refused_wrongly", "reasons"):
         assert getattr(s, count) == getattr(readable, count)
     assert readable.wrong > 0 and s.cost == pytest.approx(len(questions) * 0.01)
     lines = table("model", scores)
-    assert lines[2].endswith("| Model refused | Unreadable | Cost |")
-    assert [r for r in lines if r.startswith("| **all**")][0].endswith(f"| {s.refused} | {s.unreadable} | ${s.cost:.2f} |")
+    assert lines[2].endswith("| Of those, wrongly | Unreadable | Cost |")
+    assert [r for r in lines if r.startswith("| **all**")][0].endswith(f"| {s.refused} | {s.refused_wrongly} | {s.unreadable} | ${s.cost:.2f} |")
     unpriced = table("model", evaluate(Mumbling(), store, questions))
-    assert unpriced[2].endswith("| Model refused | Unreadable |") and "$" not in "".join(unpriced)
+    assert unpriced[2].endswith("| Of those, wrongly | Unreadable |") and "$" not in "".join(unpriced)
     for rows in (lines, unpriced):
         assert len({r.count("|") for r in rows if r.startswith("|")}) == 1

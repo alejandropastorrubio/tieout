@@ -85,7 +85,7 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/), a copy o
    uv run python -m tieout.study
    ```
 
-   It shows the prices it uses and the expected cost, about $70 for the whole study. Most of that is for reading: each question comes with every figure of the company, some 36,000 tokens (pieces of text, the unit Mistral charges by). The prices come from search excerpts and nobody has confirmed them; for `mistral-large-4`, which makes up three quarters of the cost, the sources disagree by a factor of two and the program uses the higher price. Compare them with Mistral's price list. If one differs, correct it in `src/tieout/recording.py`: the spending limit is only right if the prices are.
+   It shows the prices it uses and the expected cost, about $71 for the whole study. Most of that is for reading: each question comes with every figure of the company, some 35,000 tokens (pieces of text, the unit Mistral charges by). The prices come from search excerpts and nobody has confirmed them; for `mistral-large-4`, which makes up three quarters of the cost, the sources disagree by a factor of two and the program uses the higher price. Compare them with Mistral's price list. If one differs, correct it in `src/tieout/recording.py`: the spending limit is only right if the prices are.
 
 2. **Give it your key**, for this terminal only. Paste it after this command and press Enter; it does not show on the screen:
 
