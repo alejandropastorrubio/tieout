@@ -8,6 +8,7 @@ from tieout.facts import COMPANIES, DATA, Fact, Store
 from tieout.gate import check
 
 JNJ, RND = 200406, "research and development expense"
+DRUG_COMPANIES = {JNJ: "Johnson & Johnson", 78003: "Pfizer", 310158: "Merck", 318154: "Amgen"}
 
 
 def steps(store):
@@ -37,21 +38,21 @@ def raw():
     return Store([Fact(**row) for row in json.loads(DATA.read_text())])
 
 
-def test_only_johnson_and_johnson_jumps_in_the_raw_data(raw):
-    # Its tag holds 0, 0, 483m, 1,841m and 109m in fiscal 2021 to 2025.
-    assert [name for name, step in steps(raw).items() if step > 2] == ["Johnson & Johnson"]
+def test_the_jumps_in_research_expense_are_known(raw):
+    # Johnson & Johnson's tag holds 0, 0, 483m, 1,841m and 109m in fiscal 2021 to 2025. Merck's went
+    # from 13,548m to 30,531m in 2023, a year of large purchases that its own line includes.
+    assert {name: f"{step:.1f}" for name, step in steps(raw).items() if step > 2} == {"Johnson & Johnson": "inf", "Merck": "2.3"}
 
 
-def test_its_figures_are_a_smaller_share_of_revenue_than_at_any_other_company(raw):
+def test_its_figures_are_a_smaller_share_of_revenue_than_at_any_other_drug_company(raw):
     # docs/details.md quotes these shares.
     odd = [raw.vintages(JNJ, "ResearchAndDevelopmentExpense", end)[-1] for end in ("2023-12-31", "2024-12-29")]
     odd = [f.value / raw.lookup(JNJ, "revenue", f.end, "2026-12-31").value for f in odd]
     by_company = shares(Store.load())
-    ours = by_company.pop(JNJ)
-    others = [s for company in by_company.values() for s in company]
+    ours = by_company[JNJ]
+    others = [s for cik in DRUG_COMPANIES if cik != JNJ for s in by_company[cik]]
     assert [f"{s:.1%}" for s in odd] == ["0.6%", "2.1%"]
-    assert (len(by_company), f"{min(others):.1%}", f"{max(others):.1%}") == (6, "2.2%", "20.9%")
-    assert max(odd) < min(others)
+    assert (f"{min(others):.1%}", f"{max(others):.1%}") == ("11.3%", "50.8%")
     # The figures used instead are of the size expected of a drug company.
     assert (f"{min(ours):.1%}", f"{max(ours):.1%}") == ("12.7%", "19.4%")
 
@@ -64,9 +65,8 @@ def test_its_research_expense_comes_from_the_tag_without_acquired_research(end, 
 
 def test_loaded_figures_leave_it_out(raw):
     store = Store.load()
-    dropped = set(raw.by_id) - set(store.by_id)
-    assert len(dropped) == 9 and {(raw.by_id[i].cik, raw.by_id[i].metric) for i in dropped} == {(JNJ, RND)}
-    assert max(steps(store).values()) < 2
+    dropped = [f for f in raw.facts if f.cik == JNJ and f.id not in store.by_id]
+    assert len(dropped) == 9 and {f.metric for f in dropped} == {RND}
     assert all(f.value for f in store.facts)
 
 

@@ -49,9 +49,9 @@ def test_no_earlier_revenue_figure_passes_once_it_changed(store, questions):
                 wrong += 1
                 if not check(store, q.scope, Answer(f.value, "value", (f.id,))):
                     passed.append(f.id)
-    assert (wrong, passed) == (199, [])
+    assert (wrong, passed) == (340, [])
 
 
 def test_gate_accepts_every_correct_answer_in_the_full_exam(store, questions):
-    assert len(questions) == 4968
+    assert len(questions) == 12652
     assert [q.text for q in questions if check(store, q.scope, q.expected)] == []

@@ -24,7 +24,7 @@ def _annual_reports(payload: dict, tag: str) -> list[dict]:
 
 def annual_facts(cik: int, payload: dict) -> list[dict]:
     reports = {tag: _annual_reports(payload, tag) for tag in TAG_TO_METRIC}
-    flows = {tag: [r for r in rows if is_full_year(r["start"], r["end"])]
+    flows = {tag: [r for r in rows if "start" in r and is_full_year(r["start"], r["end"])]
              for tag, rows in reports.items() if not METRICS[TAG_TO_METRIC[tag]][1]}
     # A balance counts if a full year ends that day or starts the next. A 10-K can also carry one
     # from another day: Caterpillar and Pfizer give inventory on 2018-01-01, after an accounting change.
