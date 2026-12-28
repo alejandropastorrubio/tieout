@@ -21,6 +21,17 @@ def steps(store):
     return out
 
 
+def shares(store):
+    """Research and development expense as a share of revenue, by company, for every year with both."""
+    out = {}
+    for cik in COMPANIES:
+        for end in store.periods(cik, RND):
+            found = [store.lookup(cik, metric, end, "2026-12-31") for metric in (RND, "revenue")]
+            if all(found):
+                out.setdefault(cik, []).append(found[0].value / found[1].value)
+    return out
+
+
 @pytest.fixture(scope="module")
 def raw():
     return Store([Fact(**row) for row in json.loads(DATA.read_text())])
@@ -32,18 +43,23 @@ def test_only_johnson_and_johnson_jumps_in_the_raw_data(raw):
 
 
 def test_its_figures_are_a_smaller_share_of_revenue_than_at_any_other_company(raw):
-    # The README quotes these shares.
-    shares = {}
-    for cik in COMPANIES:
-        for end in raw.periods(cik, RND):
-            found = [raw.lookup(cik, metric, end, "2026-12-31") for metric in (RND, "revenue")]
-            if all(found):
-                shares.setdefault(cik, {})[end] = found[0].value / found[1].value
-    odd = shares.pop(JNJ)
-    others = [s for by_year in shares.values() for s in by_year.values()]
-    assert f"{odd['2023-12-31']:.1%}" == "0.6%" and f"{max(odd.values()):.1%}" == "2.1%"
-    assert (len(shares), f"{min(others):.1%}", f"{max(others):.1%}") == (5, "2.2%", "15.4%")
-    assert max(odd.values()) < min(others)
+    # docs/details.md quotes these shares.
+    odd = [raw.vintages(JNJ, "ResearchAndDevelopmentExpense", end)[-1] for end in ("2023-12-31", "2024-12-29")]
+    odd = [f.value / raw.lookup(JNJ, "revenue", f.end, "2026-12-31").value for f in odd]
+    by_company = shares(Store.load())
+    ours = by_company.pop(JNJ)
+    others = [s for company in by_company.values() for s in company]
+    assert [f"{s:.1%}" for s in odd] == ["0.6%", "2.1%"]
+    assert (len(by_company), f"{min(others):.1%}", f"{max(others):.1%}") == (6, "2.2%", "20.9%")
+    assert max(odd) < min(others)
+    # The figures used instead are of the size expected of a drug company.
+    assert (f"{min(ours):.1%}", f"{max(ours):.1%}") == ("12.7%", "19.4%")
+
+
+@pytest.mark.parametrize("end, millions", [("2019-12-29", 11355), ("2023-12-31", 15085), ("2024-12-29", 17232)])
+def test_its_research_expense_comes_from_the_tag_without_acquired_research(end, millions):
+    fact = Store.load().lookup(JNJ, RND, end, "2026-12-31")
+    assert (fact.tag, fact.value) == ("ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost", millions * 1e6)
 
 
 def test_loaded_figures_leave_it_out(raw):

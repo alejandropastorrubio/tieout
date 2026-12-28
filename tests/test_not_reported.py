@@ -42,8 +42,8 @@ def test_the_cut_off_sits_in_a_gap_in_the_data(first_filed):
     delays = [days(end, filed) for (_, _, end), filed in first_filed.items()]
     own = [d for d in delays if d <= OWN_REPORT_DAYS]
     late = [d for d in delays if d > OWN_REPORT_DAYS]
-    assert (len(own), min(own), max(own)) == (1324, 23, 60)
-    assert (len(late), min(late)) == (165, 391)
+    assert (len(own), min(own), max(own)) == (1365, 23, 60)
+    assert (len(late), min(late)) == (161, 391)
 
 
 def test_a_late_first_filing_is_a_later_years_report(store, first_filed):
@@ -72,11 +72,18 @@ def test_gate_accepts_not_reported_for_exactly_those_figures(store, first_filed)
 @pytest.mark.parametrize("cik, metric, end, as_of", [
     (WALMART, "shareholders' equity", "2009-01-31", "2010-03-29"),  # the data starts with the next year's 10-K
     (WALMART, "shareholders' equity", "2009-01-31", "2009-02-15"),  # true, but the data cannot show it
-    (COSTCO, "net income", "2019-09-01", "2020-01-31"),  # that year's 10-K is not in the data
     (CATERPILLAR, "net income", "2015-12-31", "2026-11-03"),  # the data has none after fiscal 2010
 ])
 def test_missing_from_the_data_is_not_proof(store, cik, metric, end, as_of):
     assert not_reported(store, cik, (metric,), (end,), as_of) == CANNOT_SHOW
+
+
+def test_a_10k_that_is_not_in_the_data_is_not_proof(store):
+    # The case T25 found: Costco's 10-K for this year was missing until T27.
+    asked = COSTCO, ("net income",), ("2019-09-01",), "2020-01-31"
+    without = Store([f for f in store.facts if f.accn != "0000909832-19-000019"])
+    assert not_reported(without, *asked) == CANNOT_SHOW
+    assert not_reported(store, *asked) == ["says not reported, but it was"]
 
 
 def test_a_year_that_is_not_over_has_not_been_reported(store):

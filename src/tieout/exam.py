@@ -8,8 +8,8 @@ from datetime import date, timedelta
 from .facts import COMPANIES, METRICS, Store
 
 # A figure first filed this many days after its year ended, or sooner, comes from that year's own
-# 10-K. Of the 1,489 combinations of company, metric and year in the data, 1,324 are first filed 23
-# to 60 days after year end and 165 after 391 days or more, in a later year's 10-K. Nothing lies
+# 10-K. Of the 1,526 combinations of company, metric and year in the data, 1,365 are first filed 23
+# to 60 days after year end and 161 after 391 days or more, in a later year's 10-K. Nothing lies
 # between, so any cut-off from 60 to 390 gives the same exam. 90 leaves room for a slower company
 # without letting in a figure that first appears in a correction months later.
 OWN_REPORT_DAYS = 90

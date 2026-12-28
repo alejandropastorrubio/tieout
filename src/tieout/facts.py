@@ -31,16 +31,18 @@ METRICS: dict[str, tuple[tuple[str, ...], bool]] = {
     "net income": (("NetIncomeLoss",), False),
     "operating income": (("OperatingIncomeLoss",), False),
     "operating cash flow": (("NetCashProvidedByUsedInOperatingActivities",), False),
-    "research and development expense": (("ResearchAndDevelopmentExpense",), False),
+    "research and development expense": (
+        ("ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost"), False),
     "total assets": (("Assets",), True),
     "shareholders' equity": (("StockholdersEquity",), True),
     "inventory": (("InventoryNet",), True),
 }
 TAG_TO_METRIC = {tag: m for m, (tags, _) in METRICS.items() for tag in tags}
 
-# (company, tag) pairs where the tag does not seem to hold the metric its name suggests, so its
-# figures are not loaded. Johnson & Johnson's are 0% to 2.1% of revenue, and a web search summary
-# lists the same amounts as charges for acquired in-process research. The filing was not opened.
+# (company, tag) pairs where the tag does not hold the metric its name suggests, so its figures are
+# not loaded. Johnson & Johnson's are 0% to 2.1% of revenue, and a web search summary lists the same
+# amounts as charges for acquired in-process research (the filing was not opened). Its own research
+# expense, 12.7% to 19.4% of revenue, is under the metric's second tag.
 MISLEADING_TAGS = {(200406, "ResearchAndDevelopmentExpense")}
 
 
