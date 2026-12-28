@@ -1,6 +1,6 @@
 # The SEC's hosts are open to scheduled runs
 
-Status: pending
+Status: applied on 2026-12-28
 Date: 2026-12-24
 Resolves: the "Needs Alejandro" part of T11 in `ROADMAP.md`
 

@@ -78,7 +78,7 @@ Mistakes made once that no run should repeat. Add to this list when a run finds 
 - **24 December 2026: a merge was announced that git had refused.** The command was piped through `tail`, which hid the exit code. Never pipe a merge; compare `git rev-parse claude/daily` with your commit before posting `DONE`.
 - **24 December 2026: a commit carried the wrong attribution line.** Subagents see other defaults than worker 1. Worker 1 puts the exact line from its prompt in each subagent's prompt and checks it on every commit before a merge.
 - **24 December 2026: the exam's expected answers were wrong in places.** They follow from the data, and the data can mislead. Before trusting a new metric or company, check that its figures make sense.
-- **The cloud session cannot reach www.sec.gov or data.sec.gov** (proxy 403). Do not plan work that needs them; it stays "Needs Alejandro".
+- **The cloud session reaches data.sec.gov but not www.sec.gov** (checked 28 December 2026: 200 and 403). Company facts can be downloaded; filing pages cannot be opened. Do not try to get around the block.
 
 ## Writing style
 
