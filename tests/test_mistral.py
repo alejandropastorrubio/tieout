@@ -3,6 +3,7 @@ import email.message
 import http.client
 import io
 import json
+import ssl
 import traceback
 import urllib.error
 import urllib.request
@@ -14,7 +15,7 @@ from tieout.exam import Answer
 from tieout.mistral import KEY, TRIES, URL, ApiError, MistralModel, parse, post, read
 from tieout.model import Unreadable
 
-FAKE = "fake-key-0123456789abcdef"
+FAKE = "Zq8vfake0123456789pA1eUi"
 GOOD = {"value": 0.5, "op": "ratio", "cites": ["a", "b"]}
 
 
@@ -101,7 +102,7 @@ def test_not_reported_is_an_answer_and_not_a_failure():
 
 @pytest.mark.parametrize("finish, failure", [
     ("length", "cut off before the end"), ("model_length", "cut off before the end"),
-    ("error", "stopped early (error)"), ("tool_calls", "stopped early (tool_calls)")])
+    ("tool_calls", "stopped early (tool_calls)")])
 def test_a_reply_that_did_not_finish_is_a_failure_even_if_it_can_be_read(finish, failure):
     cut = body(json.dumps(GOOD), finish)
     assert (read(cut).answer, read(cut).failure) == (None, failure)
@@ -112,6 +113,7 @@ def test_a_reply_that_did_not_finish_is_a_failure_even_if_it_can_be_read(finish,
 @pytest.mark.parametrize("text, failure", [
     ("", "not JSON"), ("The answer is 5.", "not JSON"), ('{"value": 5, "op": "val', "not JSON"),
     ('```json\n{"value": 5, "op": "value", "cites": []}\n```', "not JSON"), ("[" * 100_000, "not JSON"),
+    ('{"value": 1, "value": 2, "op": "value", "cites": []}', "the same field twice"),
     ("[]", "JSON without"), ("5", "JSON without"), ('{"value": 5, "op": "value"}', "JSON without"),
     ('{"value": "5", "op": "value", "cites": []}', "not a number"),
     ('{"value": true, "op": "value", "cites": []}', "not a number"),
@@ -128,10 +130,18 @@ def test_a_reply_that_cannot_be_read_is_a_failure_and_not_a_number(text, failure
 
 
 @pytest.mark.parametrize("broken", [
-    {}, [], {"choices": []}, body(None, usage=None), {**body("{}"), "choices": [{"message": {}}]}, body([{"text": "x"}])])
+    {}, [], {"choices": []}, body(None, usage=None), {**body("{}"), "choices": [{"message": {}}]}, body([{"text": "x"}]),
+    body(5), body({"text": "{}"}), body(["{}"]),
+    *(body("{}", usage={"prompt_tokens": n, "completion_tokens": 4}) for n in (None, "12", -5, 1.5, True)),
+    body("{}", usage={"prompt_tokens": 9, "completion_tokens": 4, "prompt_tokens_details": {"cached_tokens": "x"}})])
 def test_a_response_of_another_shape_is_the_apis_failure_and_not_the_models(broken):
     with pytest.raises(ApiError, match="expected shape"):
         read(broken)
+
+
+def test_a_reply_the_api_broke_off_is_not_the_models_failure():
+    with pytest.raises(ApiError, match="stopped the reply with an error"):
+        read(body(json.dumps(GOOD), "error"))
 
 
 # Sending
@@ -148,11 +158,17 @@ def test_it_sends_one_post_with_the_key_in_the_header_only():
 
 @pytest.mark.parametrize("busy", [
     http_error(429), http_error(503), urllib.error.URLError("down"), TimeoutError(), ConnectionResetError(),
-    http.client.IncompleteRead(b""), http.client.RemoteDisconnected(), b"<html>busy</html>"])
+    http.client.IncompleteRead(b""), http.client.RemoteDisconnected(), b"<html>busy</html>", b"[" * 100_000])
 def test_it_tries_again_when_the_api_is_busy(busy):
     api = Api(busy, body("{}"))
     assert api.post({}) == body("{}")
     assert api.waits == [1]
+
+
+def test_it_says_what_kind_of_connection_problem_it_was():
+    api = Api(*[urllib.error.URLError(ssl.SSLCertVerificationError("details")) for _ in range(TRIES)])
+    with pytest.raises(ApiError, match=r"no response \(SSLCertVerificationError\)"):
+        api.post({})
 
 
 def test_it_waits_longer_each_time_and_gives_up():
@@ -212,12 +228,16 @@ def test_a_key_that_http_would_refuse_is_not_shown(monkeypatch, key):
     [http_error(429, f"key {FAKE} is over its limit"), body(json.dumps(GOOD))],
     [http_error(503, f"Bearer {FAKE}") for _ in range(TRIES)],
     [http_error(400, f'{{"detail": "bad request from {FAKE}"}}')],
-    [http_error(401, f"invalid key {FAKE[:9]}...{FAKE[-4:]}")],
+    [http_error(401, f"invalid key {FAKE[:4]}...{FAKE[-4:]}")],
     [http_error(403, FAKE)],
+    [http_error(400, f"Incorrect API key provided: {FAKE[:4]}...{FAKE[-4:]}")],
+    [http_error(402, f"key ending {FAKE[-6:]}")],
+    [http_error(422, f"key {FAKE[:12]} {FAKE[12:]}")],
+    [http_error(429, f"{FAKE[:4]}*** is over its limit") for _ in range(TRIES)],
     [OSError(f"proxy refused Bearer {FAKE}") for _ in range(TRIES)],
     [{"detail": FAKE}],
-], ids=["answer", "unreadable", "busy then answer", "busy", "bad request", "bad key", "forbidden", "no connection",
-        "odd response"])
+], ids=["answer", "unreadable", "busy then answer", "busy", "bad request", "bad key", "forbidden", "masked key",
+        "end of the key", "broken key", "masked key, busy", "no connection", "odd response"])
 def test_the_key_is_in_nothing_that_comes_out(responses, capsys, caplog):
     api = Api(*responses)
     m = MistralModel("mistral-5-nano", lambda q, facts: [{"role": "user", "content": q}], send=api.post)
@@ -228,5 +248,5 @@ def test_the_key_is_in_nothing_that_comes_out(responses, capsys, caplog):
         seen += ["".join(traceback.format_exception(e)), repr(e), repr(vars(e))]
     out = "".join([*seen, *capsys.readouterr(), caplog.text])
     assert len(api.requests) >= 1 and all(r.get_header("Authorization") == f"Bearer {FAKE}" for r in api.requests)
-    for part in (FAKE, FAKE[:9], FAKE[-4:]):
-        assert part not in out
+    for i in range(len(FAKE) - 3):
+        assert FAKE[i:i + 4] not in out

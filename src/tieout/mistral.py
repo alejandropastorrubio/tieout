@@ -99,9 +99,13 @@ def read(body: dict) -> Reply:
         usage = body["usage"]
         spent = [usage["prompt_tokens"], usage["completion_tokens"],
                  (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0]
+        if not all(type(n) is int and n >= 0 for n in spent):
+            raise TypeError
     except (AttributeError, IndexError, KeyError, TypeError) as e:
         # Not the model's fault, and without the usage the cost would be unknown.
         raise ApiError(f"the API's response does not have the expected shape ({type(e).__name__})") from None
+    if finish == "error":
+        raise ApiError("the API stopped the reply with an error")
     answer, failure = None, None
     if finish in ("length", "model_length"):
         failure = "cut off before the end"
@@ -119,13 +123,17 @@ def _text(content: str | list[dict] | None) -> str:
     """The reply without the model's reasoning, which comes as separate chunks."""
     if isinstance(content, list):
         return "".join(c["text"] for c in content if c["type"] == "text")
+    if content is not None and not isinstance(content, str):
+        raise TypeError
     return content or ""
 
 
 def parse(text: str) -> Answer:
     """The answer in the model's JSON. Anything else is Unreadable, never a guess at what it meant."""
     try:
-        row = json.loads(text)
+        row = json.loads(text, object_pairs_hook=_once)
+    except Unreadable:
+        raise
     except (ValueError, RecursionError):
         raise Unreadable("not JSON") from None
     if not isinstance(row, dict) or not {"value", "op", "cites"} <= row.keys():
@@ -138,6 +146,12 @@ def parse(text: str) -> Answer:
     if not isinstance(cites, list) or not all(isinstance(c, str) for c in cites):
         raise Unreadable("the citations are not a list of texts")
     return Answer(None) if value is None else Answer(value, op, tuple(cites))
+
+
+def _once(pairs: list[tuple]) -> dict:
+    if len(dict(pairs)) < len(pairs):
+        raise Unreadable("the same field twice")
+    return dict(pairs)
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -165,18 +179,20 @@ def post(payload: dict, open_url=urllib.request.build_opener(_NoRedirect).open, 
                 raw = response.read()
         except urllib.error.HTTPError as e:
             status = e.code
-            if status in (401, 403):  # the message could repeat part of the key, so it is not shown
+            if status in (401, 403):  # such a message is about the key, so it is not shown
                 raise ApiError(f"HTTP {status}: the API refused the key in {KEY}", status) from None
             problem = f"HTTP {status}: {_quote(e, key)}"
             if status not in BUSY:
                 raise ApiError(problem, status) from None
             wait = max(wait, _seconds(e.headers.get("Retry-After") if e.headers else None))
         except (OSError, http.client.HTTPException) as e:
-            problem = f"no response ({type(e).__name__})"  # only the kind: the text could hold anything
+            reason = getattr(e, "reason", None)  # what is behind a URLError
+            kind = type(reason if isinstance(reason, Exception) else e).__name__
+            problem = f"no response ({kind})"  # only the kind: the text could hold anything
         else:
             try:
                 return json.loads(raw)
-            except ValueError:
+            except (ValueError, RecursionError):
                 problem = "the response is not JSON"
         if attempt < TRIES - 1:
             sleep(min(wait, LONGEST_WAIT))
@@ -184,12 +200,15 @@ def post(payload: dict, open_url=urllib.request.build_opener(_NoRedirect).open, 
 
 
 def _quote(error: urllib.error.HTTPError, key: str) -> str:
-    """The start of the API's message, without the key in case the API repeats it."""
+    """The start of the API's message, unless any part of the key is in it."""
     try:
         text = error.read().decode(errors="replace")
     except (OSError, http.client.HTTPException):
         return "no message"
-    return " ".join(text.replace(key, "[key]").split())[:300]
+    # APIs often show a key with its middle hidden, so four characters in a row are enough to hold it back.
+    if any(key[i:i + 4] in text for i in range(max(1, len(key) - 3))):
+        return "the message repeats part of the key and is not shown"
+    return " ".join(text.split())[:300]
 
 
 def _seconds(retry_after: str | None) -> float:
