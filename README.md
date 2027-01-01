@@ -1,16 +1,18 @@
 # tieout
 
-**Checks every number an AI gives you about a company against the official filing it came from.**
+**How much did Apple earn in fiscal 2009? $5.7bn and $8.2bn are both in its official filings.**
+
+Apple reported the first figure in October 2009 and corrected it three months later. Which one is right depends on the date you ask about, and an AI will give you either of them with the same confidence.
+
+tieout stands between the AI and the reader. It checks every number against the official filing it came from, and lets through only what it can trace.
 
 ![The web page: a question about Apple's net income in a quarter, the answer, and the filing behind each figure](docs/images/page.png)
 
 ## The problem
 
-Ask an AI how much a company earned and it answers with confidence. The number can still be wrong in ways that are hard to notice: another year, a full year instead of a quarter, another company, or a figure that was corrected later.
+An AI's number can be wrong in ways that are hard to notice: another year, a full year instead of a quarter, another company, or a figure that was corrected later.
 
-A real example: Apple first reported a net income of $5.7bn for fiscal 2009. Three months later, a correction said $8.2bn. Both numbers are in official filings. Which one is right depends on the date you ask about.
-
-This is common. In the filings of 33 large US companies, **9.2% of the full-year figures (238 of 2,581) and 5.3% of the quarterly ones (366 of 6,924) changed in a later filing**, without counting differences of 0.05% or less.
+Corrections are common. In the filings of 33 large US companies, **9.2% of the full-year figures (238 of 2,581) and 5.3% of the quarterly ones (366 of 6,924) changed in a later filing**, without counting differences of 0.05% or less.
 
 ## What it does
 
