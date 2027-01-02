@@ -69,7 +69,15 @@ Each item says what it needs first, which files it changes and when it is done. 
 
 ## Next tasks
 
-Added on 2 January 2027. None of them changes the exam, the prompts or `gate.py`. Order: T36, T37 and T34 in the first run; T40, T41 and T42 can be built alongside, by other workers.
+Added on 2 January 2027. None of them changes the exam, the prompts or `gate.py`.
+
+Priority, set on 2 January 2027: until real models have answered, more generated tests add little.
+
+1. T36, T37 and T34: the paid run.
+2. T38, T39 and T12: what real models got wrong, how sure that is, and an honest write-up.
+3. T41: the one other gap worth the effort.
+
+Stop there unless the results show something worth chasing. T40, T42 and T43 wait for that: do not claim them before.
 
 ### Before the paid run
 
