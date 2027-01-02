@@ -63,9 +63,46 @@ Each item says what it needs first, which files it changes and when it is done. 
   Needs: T29 and T30. Files: `src/tieout/prompts.py`, `tests/test_prompts.py`.
   Done when: both texts are written, a peer has checked them against the gate's rules, and a test fails if either changes.
 - [ ] **T34. The paid run.** Four models, two ways of asking, the same 500 questions.
-  Needs: T31, T32 and T33 (all done). Needs Alejandro: he runs it once on his computer, with his key, after comparing the prices in `src/tieout/recording.py` with Mistral's. The steps are in `docs/details.md` under "The paid run".
+  Needs: T36 and T37. `docs/decisions/2027-01-01-paid-run-in-cloud.md` replaces the plan to run it on Alejandro's computer: a scheduled run does it, with the key from the environment, after checking the prices, and with at most $80. If the expected cost is above that, stop and ask him. The steps are in `docs/details.md` under "The paid run". One worker runs it.
   Done when: `results/study/` holds the 4,000 replies and `results/study.md` the report.
   From the first reply on, do not change the data, the exam or the prompts: the program then refuses to score the replies. It does not notice a change to the gate, so leave `gate.py` alone too, or report both results. Before the first reply, a change is still free.
+
+## Next tasks
+
+Added on 2 January 2027. None of them changes the exam, the prompts or `gate.py`. Order: T36, T37 and T34 in the first run; T40, T41 and T42 can be built alongside, by other workers.
+
+### Before the paid run
+
+- [ ] **T36. Current prices.** `recording.py` takes the prices from search excerpts. On 2 January 2027, https://docs.mistral.ai/inference/pricing gave, in US dollars per million tokens (input, cached, output): Mistral 5 Nano 0.105, 0.0125, 0.30; Mistral 5 Flash 0.21, 0.025, 0.60; Ministral 3 (3B) 0.10, none, 0.10; Mistral Large 4 0.70, 0.07, 2.10. The code has twice the price for Large 4 and a cached price for Ministral. With the page's prices the expected cost is $44.17 instead of $70.68. The page may be showing a launch discount; both totals are under the $80 limit.
+  Needs: nothing. Files: `src/tieout/recording.py`, `tests/test_study.py`, `docs/details.md`.
+  Done when: the page has been read again on the day of the run, the table holds its prices (cached equal to input where there is none) with the address and date, the program's and the documentation's warnings say what was checked, and `GET https://api.mistral.ai/v1/models` lists all four names. It did on 2 January.
+- [ ] **T37. Keep the replies if the session ends.** A cloud container is temporary. Replies are written to `results/study/`, and `.gitignore` leaves out `spending.jsonl`, the record of money set aside for requests that got no answer.
+  Needs: nothing. Files: `docs/details.md`, `.gitignore`, `tests/test_study.py`.
+  Done when: the documented steps run the study in the background and commit and push `results/study/` to `claude/daily` at least every 30 minutes, and a test shows that a fresh clone continues without asking a recorded question again and without forgetting money already spent or set aside.
+
+### After the paid run, from the saved replies
+
+- [ ] **T38. What real models get wrong.** Match each wrong reply to the kinds of error in `corrupt.py`, such as the neighbouring year or the year to date for a quarter. This tests the main limit of the project: the errors the gate was tested on were invented.
+  Needs: T34. Files: `src/tieout/errors.py`, `tests/test_errors.py`, `results/study-errors.md`.
+  Done when: every wrong reply is counted once, as one kind, as several that cannot be told apart, or as unexplained, with the counts per model and way of asking, and one command rebuilds the file.
+- [ ] **T39. How sure are the numbers.** 500 questions leave room for chance, and they share 33 companies.
+  Needs: T34. Files: `src/tieout/intervals.py`, `tests/test_intervals.py`, `results/study-intervals.md`.
+  Done when: each rate has a 95% interval from resampling whole companies, each model's two ways of asking are compared question by question, the seed is fixed, and one command rebuilds the file.
+- [ ] **T43. Real answers on the web page.** For a question, show what each model said, what the gate decided and why.
+  Needs: T34. Files: `src/tieout/export.py`, `web/index.html`, `web/data.json`, `web/data.js`, `tests/test_export.py`.
+  Done when: the page check covers one answer that passed and one that was withheld, and the README's picture shows it.
+
+### Gaps that need no paid run
+
+- [ ] **T40. A second answer key.** The exam and the gate share the code that picks the right figure, so a mistake there is invisible to both. A worker who has not read `exam.py`, `gate.py` or `facts.py` works out the answers to 100 random questions from `data/facts.json` and the rules in `prompts.py`.
+  Needs: nothing. Files: `tests/second_key.py`, `tests/test_second_key.py`.
+  Done when: every disagreement is listed with its reason. A wrong expected answer is reported in the journal and the results, not fixed: the exam is frozen (`docs/decisions/2027-01-01-freeze-exam-and-prompts.md`).
+- [ ] **T41. Read the question, not the answer key.** The gate is given the scope the question was built from. A real user writes a sentence, and a scope read wrongly from it would let a wrong number through.
+  Needs: nothing. Files: `src/tieout/scope.py`, `tests/fixtures/paraphrases.json`, `tests/test_scope.py`, `results/scope.md`.
+  Done when: at least 100 reworded questions, written by a worker who does not see the parser, each get the right scope, a refusal to guess or a wrong scope, and the three counts are reported. Code only; reading the scope with a model would need a budget from Alejandro.
+- [ ] **T42. Do real models obey hidden instructions?** Give the four models an ordinary task, the 15 excerpts and the two tools, and record the actions they propose. Then run the guard on them.
+  Needs: nothing for the code and its tests with made-up replies. Needs Alejandro for the paid requests: the $80 of 1 January is for the exam only. Files: `src/tieout/hijack.py`, `tests/test_hijack.py`, later `results/hijack.md`.
+  Done when: with no network the runner records proposed actions and prints its expected cost, and, once paid for, the report says how often each model obeyed and what the guard did.
 
 ## Web page and write-up
 
@@ -114,5 +151,6 @@ Each item says what it needs first, which files it changes and when it is done. 
   Needs: T27 and T28. Files: `src/tieout/fetch.py`, `src/tieout/facts.py`, `src/tieout/exam.py`, `src/tieout/gate.py`, `src/tieout/corrupt.py`, `src/tieout/model.py`, `data/facts.json`, new test files, regenerated results and page data.
   Done when: the exam asks about quarters as well as years, the gate stops a full-year or year-to-date figure given for a quarter, both appear as kinds of wrong answer in the results, and no correct answer is rejected over the full exam.
 - [ ] **T12. Write-up.** The problem, the method, the results and the limits.
-  Needs: T3, T5 and T8. Files: `docs/write-up.md`.
+  Needs: T3, T5, T8, T38 and T39. Files: `docs/write-up.md`.
+  Done when: it reports the results with their intervals and says plainly that "wrong number shown, with gate" is zero by construction in this study: `evaluate.py` hands the gate the scope the question was built from, and the gate and the expected answers read the same figures. What the study measures is how often a model is wrong and how many right numbers the gate withholds. The README says the same. Cite a paper only after reading it.
 - [x] **T13. Licence.** The code is under the MIT licence (`docs/decisions/2026-12-24-licence.md`).
